@@ -3,6 +3,9 @@ import Base from '../layouts/Base.astro';
 import Ornamen from "../components/Ornamen.astro";
 import Plate from '../components/Plate.astro';
 import PhotoSlot from '../components/PhotoSlot.astro';
+import { getFoto } from '../data/foto';
+
+const foto = await getFoto();
 ---
 <Base
   judul="Tentang | DH Makeup Studio"
@@ -21,10 +24,11 @@ import PhotoSlot from '../components/PhotoSlot.astro';
         <div class="arch">
           <PhotoSlot slot="perias" no="02" label="Foto perias" />
         </div>
-        <p class="hero__caption">
-          <span>Slot foto perias, rasio 4:5</span>
-          <span>Plat 02</span>
-        </p>
+        {foto.get('perias')?.keterangan && (
+          <p class="hero__caption">
+            <span>{foto.get('perias')!.keterangan}</span>
+          </p>
+        )}
       </div>
     </div>
   </section>
@@ -80,10 +84,6 @@ import PhotoSlot from '../components/PhotoSlot.astro';
       <h2 class="h2 reveal" id="angka-h">Soal pengalaman dan jumlah klien</h2>
       <Ornamen class="reveal" />
       <p class="prose reveal" style="margin-top:1.5rem;">Situs ini tidak memuat angka jumlah klien, jumlah proyek, atau rata-rata rating. Angka seperti itu sering dipasang tanpa bisa dibuktikan, dan kami memilih tidak ikut. Kalau Anda ingin menilai, lihat arsip foto di <a href="/portofolio">halaman portofolio</a> dan tanyakan apa pun yang mengganjal lewat WhatsApp.</p>
-      <div class="notice reveal" style="margin-top:2rem;">
-        <strong>Catatan untuk pemilik situs</strong>
-        <span>Kalau Anda punya angka yang bisa dibuktikan, misalnya jumlah akad yang dikerjakan tahun ini atau tahun pertama mulai merias, tulis di sini beserta periodenya. Angka dengan periode yang jelas jauh lebih meyakinkan daripada angka bulat tanpa keterangan.</span>
-      </div>
     </div>
   </section>
 

@@ -108,10 +108,11 @@ const ldJson = JSON.stringify(ld, null, 2).replace(/</g, '\\u003c');
         <div class="arch">
           <PhotoSlot slot="hero" no="01" label="Foto utama" />
         </div>
-        <p class="hero__caption">
-          <span>Slot foto utama, rasio 4:5</span>
-          <span>Plat 01</span>
-        </p>
+        {foto.get('hero')?.keterangan && (
+          <p class="hero__caption">
+            <span>{foto.get('hero')!.keterangan}</span>
+          </p>
+        )}
       </div>
     </div>
   </section>
@@ -199,10 +200,6 @@ const ldJson = JSON.stringify(ld, null, 2).replace(/</g, '\\u003c');
         <a class="btn btn--quiet" href="/portofolio">Buka portofolio lengkap</a>
       </div>
 
-      <div class="notice reveal" style="margin-bottom:3rem;max-width:48rem;">
-        <strong>Catatan untuk pemilik situs</strong>
-        <span>Slot foto di bawah masih kosong. Taruh berkasnya di folder <code>assets/foto/</code> dengan nama yang tertulis di tiap bingkai, lalu ganti isi bingkai itu dengan tag <code>&lt;img&gt;</code>. Rasio sudah dipesan, jadi tata letak tidak akan bergeser.</span>
-      </div>
 
       <div class="gallery">
         <figure class="shot shot--w2 shot--tall reveal">
