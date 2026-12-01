@@ -1,6 +1,49 @@
 ---
 import '../styles/site.css';
 import '../styles/admin.css';
+
+// Menu samping. Urutannya menentukan urutan tampil.
+//   ruang : nama ruang kerja; tombolnya ber-id `nav-<ruang>` dan isinya
+//           ber-id `ruang-<ruang>`. Dipasangkan di src/scripts/admin.js.
+//   redup : belum ada barangnya. Digambar sebagai <span>, bukan <button>,
+//           jadi ia memang tidak bisa diklik dan tidak bisa dicapai Tab.
+//           Tidak ada halaman "belum tersedia" di baliknya; menunya saja
+//           yang mati, supaya pemilik situs tidak pernah mengira fiturnya
+//           sudah jalan.
+const MENU = [
+  { ruang: 'dashboard',  label: 'Dashboard',       ikon: 'dashboard' },
+  { ruang: 'foto',       label: 'Foto',            ikon: 'foto' },
+  { ruang: 'pengaturan', label: 'Pengaturan',      ikon: 'pengaturan' },
+  { redup: true,         label: 'Layanan & Paket', ikon: 'layanan' },
+  { redup: true,         label: 'Booking',         ikon: 'booking' },
+  { redup: true,         label: 'Ulasan',          ikon: 'ulasan' },
+  { redup: true,         label: 'Halaman Website', ikon: 'halaman' },
+];
+
+// Ikon digambar sebagai SVG sebaris. Tanpa pustaka ikon, tanpa berkas
+// tambahan, tanpa dependensi npm baru. Semuanya aria-hidden: labelnya sudah
+// ditulis sebagai teks di sebelahnya, jadi tidak perlu dibacakan dua kali.
+const IKON: Record<string, string> = {
+  dashboard: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  foto: 'M4 6h16v13H4zM4 15l4.5-4.5L13 15l3-3 4 4M9 9.5h.01',
+  pengaturan: 'M5 7h14M5 12h14M5 17h14M9 5v4M15 10v4M11 15v4',
+  layanan: 'M4 5h8l8 8-7 7-8-8zM8.5 9.5h.01',
+  booking: 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4',
+  ulasan: 'M12 4l2.4 5 5.6.7-4 3.9 1 5.4-5-2.7-5 2.7 1-5.4-4-3.9 5.6-.7z',
+  halaman: 'M4 5h16v14H4zM4 9h16M7 7h.01M10 7h.01',
+};
+
+// Kartu angka di Dashboard. Keempatnya dihitung dari data yang memang ada:
+// dua dari basis data, dua dari penanda build situs yang sedang tayang.
+// Mockup pemilik situs juga memuat "Pengunjung" dan "Booking"; keduanya
+// TIDAK ikut dibuat, karena tidak ada satu pun sumber datanya di proyek ini,
+// dan kartu berangka karangan lebih buruk daripada kartu yang tidak ada.
+const KARTU = [
+  { k: 'foto',       label: 'Foto terisi' },
+  { k: 'pengaturan', label: 'Pengaturan terisi' },
+  { k: 'dibangun',   label: 'Situs terakhir dibangun' },
+  { k: 'status',     label: 'Status perubahan' },
+];
 ---
 <!DOCTYPE html>
 <html lang="id">
@@ -17,9 +60,9 @@ import '../styles/admin.css';
 <main id="main" class="wrap band band--tight adm">
   <header class="adm-kop">
     <p class="adm-kop__merek">DH Makeup Studio</p>
-    <h1 class="h2 adm-kop__judul">Pengaturan situs</h1>
-    <p class="adm-kop__sub">Ruang kerja pemilik situs. Apa pun yang disimpan di sini
-      membangun ulang situs, sekitar dua menit sebelum terlihat pengunjung.</p>
+    <h1 class="adm-kop__judul">Ruang kerja pemilik situs</h1>
+    <p class="adm-kop__sub">Apa pun yang disimpan di sini membangun ulang situs,
+      sekitar dua menit sebelum terlihat pengunjung.</p>
   </header>
 
   <div id="adm-memuat" class="outcome" data-state="empty">
@@ -42,39 +85,103 @@ import '../styles/admin.css';
   </form>
 
   <section id="adm-panel" class="adm-panel" hidden>
-    <p class="fine adm-sesi">Masuk sebagai <span id="adm-siapa"></span>.
-      <button class="btn btn--quiet" type="button" id="adm-keluar">Keluar</button></p>
+    <div class="adm-shell">
+      <!-- Menu samping. Di bawah 60rem ia menciut jadi satu baris menu di
+           atas isi, yang menggulung sendiri ke samping, jadi ia tidak pernah
+           memakan lebar layar ponsel. -->
+      <aside class="adm-rail">
+        <nav aria-label="Bagian admin">
+          <ul class="adm-nav">
+            {MENU.map((m) => (
+              <li class="adm-nav__li">
+                {m.redup ? (
+                  <span class="adm-nav__btn adm-nav__btn--redup" aria-disabled="true">
+                    <svg class="adm-nav__ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+                      fill="none" stroke="currentColor" stroke-width="1.6"
+                      stroke-linecap="round" stroke-linejoin="round"><path d={IKON[m.ikon]} /></svg>
+                    <span class="adm-nav__teks">{m.label}</span>
+                    <span class="adm-nav__segera">segera</span>
+                  </span>
+                ) : (
+                  <button class="adm-nav__btn" type="button" id={'nav-' + m.ruang}>
+                    <svg class="adm-nav__ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+                      fill="none" stroke="currentColor" stroke-width="1.6"
+                      stroke-linecap="round" stroke-linejoin="round"><path d={IKON[m.ikon]} /></svg>
+                    <span class="adm-nav__teks">{m.label}</span>
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
 
-    <!-- Nama tab di sini dipasangkan dengan wadah foto di admin-foto.js lewat
-         id wadahnya: panel-beranda memuat #adm-foto-beranda, dan seterusnya.
-         Menambah kelompok foto berarti menambah tab di sini juga. -->
-    <div class="adm-tablist" role="tablist" aria-label="Bagian admin">
-      <button class="adm-tab" type="button" role="tab" id="tab-pengaturan"
-        aria-controls="panel-pengaturan" aria-selected="true" tabindex="0">Pengaturan</button>
-      <button class="adm-tab" type="button" role="tab" id="tab-beranda"
-        aria-controls="panel-beranda" aria-selected="false" tabindex="-1">Beranda</button>
-      <button class="adm-tab" type="button" role="tab" id="tab-acara"
-        aria-controls="panel-acara" aria-selected="false" tabindex="-1">Kategori acara</button>
-      <button class="adm-tab" type="button" role="tab" id="tab-portofolio"
-        aria-controls="panel-portofolio" aria-selected="false" tabindex="-1">Portofolio</button>
-      <button class="adm-tab" type="button" role="tab" id="tab-tentang"
-        aria-controls="panel-tentang" aria-selected="false" tabindex="-1">Tentang</button>
-    </div>
+      <div class="adm-utama">
+        <p class="fine adm-sesi">Masuk sebagai <span id="adm-siapa"></span>.
+          <button class="btn btn--quiet" type="button" id="adm-keluar">Keluar</button></p>
 
-    <div class="adm-tabpanel" role="tabpanel" id="panel-pengaturan" aria-labelledby="tab-pengaturan">
-      <div id="adm-isi"></div>
-    </div>
-    <div class="adm-tabpanel" role="tabpanel" id="panel-beranda" aria-labelledby="tab-beranda" hidden>
-      <div id="adm-foto-beranda"></div>
-    </div>
-    <div class="adm-tabpanel" role="tabpanel" id="panel-acara" aria-labelledby="tab-acara" hidden>
-      <div id="adm-foto-acara"></div>
-    </div>
-    <div class="adm-tabpanel" role="tabpanel" id="panel-portofolio" aria-labelledby="tab-portofolio" hidden>
-      <div id="adm-foto-portofolio"></div>
-    </div>
-    <div class="adm-tabpanel" role="tabpanel" id="panel-tentang" aria-labelledby="tab-tentang" hidden>
-      <div id="adm-foto-tentang"></div>
+        <section class="adm-ruang" id="ruang-dashboard" aria-labelledby="judul-dashboard">
+          <h2 class="adm-ruang__judul" id="judul-dashboard">Dashboard</h2>
+          <p class="adm-ruang__sub">Empat angka yang benar-benar bisa dihitung dari situs ini.</p>
+          <div class="adm-kartu-set">
+            {KARTU.map((c) => (
+              <article class="adm-kartu" id={'kartu-' + c.k} data-state="memuat">
+                <p class="adm-kartu__label">{c.label}</p>
+                <p class="adm-kartu__nilai" id={'nilai-' + c.k}>Memuat</p>
+                <p class="adm-kartu__catatan" id={'catatan-' + c.k}></p>
+              </article>
+            ))}
+          </div>
+          <div class="adm-kartu-ulang">
+            <button class="btn btn--quiet" type="button" id="adm-segarkan">Hitung ulang</button>
+          </div>
+        </section>
+
+        <!-- Nama tab di sini dipasangkan dengan wadah foto di admin-foto.js
+             lewat id wadahnya: panel-beranda memuat #adm-foto-beranda, dan
+             seterusnya. Menambah kelompok foto berarti menambah tab di sini
+             juga.
+
+             Keempat kelompok tinggal sebagai tab DI DALAM ruang Foto, bukan
+             sebagai submenu di bawah Foto di menu samping. Alasannya ada di
+             lebar ponsel: di sana menu samping menciut jadi baris menu yang
+             menggulung, dan submenu di dalamnya berarti dua gulungan
+             bersarang untuk pindah dari Portofolio ke Tentang. Sebagai tab,
+             pemindah kelompok selalu duduk tepat di atas kartu yang sedang
+             dilihat, di tempat yang sama di semua lebar layar. -->
+        <section class="adm-ruang" id="ruang-foto" aria-labelledby="judul-foto" hidden>
+          <h2 class="adm-ruang__judul" id="judul-foto">Foto</h2>
+          <p class="adm-ruang__sub">Dua puluh posisi foto di situs, dikelompokkan menurut halamannya.</p>
+          <div class="adm-tablist" role="tablist" aria-label="Kelompok foto">
+            <button class="adm-tab" type="button" role="tab" id="tab-beranda"
+              aria-controls="panel-beranda" aria-selected="true" tabindex="0">Beranda</button>
+            <button class="adm-tab" type="button" role="tab" id="tab-acara"
+              aria-controls="panel-acara" aria-selected="false" tabindex="-1">Kategori acara</button>
+            <button class="adm-tab" type="button" role="tab" id="tab-portofolio"
+              aria-controls="panel-portofolio" aria-selected="false" tabindex="-1">Portofolio</button>
+            <button class="adm-tab" type="button" role="tab" id="tab-tentang"
+              aria-controls="panel-tentang" aria-selected="false" tabindex="-1">Tentang</button>
+          </div>
+          <div class="adm-tabpanel" role="tabpanel" id="panel-beranda" aria-labelledby="tab-beranda">
+            <div id="adm-foto-beranda"></div>
+          </div>
+          <div class="adm-tabpanel" role="tabpanel" id="panel-acara" aria-labelledby="tab-acara" hidden>
+            <div id="adm-foto-acara"></div>
+          </div>
+          <div class="adm-tabpanel" role="tabpanel" id="panel-portofolio" aria-labelledby="tab-portofolio" hidden>
+            <div id="adm-foto-portofolio"></div>
+          </div>
+          <div class="adm-tabpanel" role="tabpanel" id="panel-tentang" aria-labelledby="tab-tentang" hidden>
+            <div id="adm-foto-tentang"></div>
+          </div>
+        </section>
+
+        <section class="adm-ruang" id="ruang-pengaturan" aria-labelledby="judul-pengaturan" hidden>
+          <h2 class="adm-ruang__judul" id="judul-pengaturan">Pengaturan</h2>
+          <p class="adm-ruang__sub">Tujuh kolom yang mengisi halaman kontak dan kaki situs.</p>
+          <div id="adm-isi"></div>
+        </section>
+      </div>
     </div>
   </section>
 </main>

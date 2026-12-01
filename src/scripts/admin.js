@@ -4,6 +4,7 @@ import {
   pantauBuild, hentikanPantau,
 } from './admin-umum.js';
 import { muatFoto } from './admin-foto.js';
+import { muatDasbor } from './admin-dasbor.js';
 
 const el = (id) => document.getElementById(id);
 
@@ -15,14 +16,45 @@ function keadaan(nama) {
   tampil('adm-panel', nama === 'panel');
 }
 
-// Menu tab panel admin. Urutannya sama dengan urutan tombol di admin.astro,
-// dan tiap nama di sini dipakai dua kali: id tombolnya `tab-<nama>` dan id
-// wadah isinya `panel-<nama>`.
-const TAB = ['pengaturan', 'beranda', 'acara', 'portofolio', 'tentang'];
+// Menu samping. Tiap nama dipakai dua kali: id tombolnya `nav-<nama>` dan id
+// bagian isinya `ruang-<nama>`. Urutannya sama dengan MENU di admin.astro.
+//
+// Butir menu yang masih redup (Layanan & Paket, Booking, Ulasan, Halaman
+// Website) SENGAJA tidak ada di sini. Butir itu digambar sebagai <span>
+// ber-aria-disabled di admin.astro, bukan sebagai tombol, jadi tidak ada
+// yang bisa diklik dan tidak ada ruang yang bisa dibuka di baliknya.
+const RUANG = ['dashboard', 'foto', 'pengaturan'];
+
+// Hanya satu ruang yang terlihat sekaligus. aria-current menandai yang
+// sedang dibuka untuk pembaca layar; kelas menandainya untuk mata.
+function pilihRuang(nama) {
+  RUANG.forEach((n) => {
+    const aktif = n === nama;
+    const tombol = el('nav-' + n);
+    tombol.classList.toggle('is-aktif', aktif);
+    if (aktif) tombol.setAttribute('aria-current', 'page');
+    else tombol.removeAttribute('aria-current');
+    el('ruang-' + n).hidden = !aktif;
+  });
+}
+
+function siapkanRuang() {
+  RUANG.forEach((nama) => {
+    el('nav-' + nama).addEventListener('click', () => pilihRuang(nama));
+  });
+  // Keadaan awal ditegaskan dari JavaScript, bukan dipercayakan ke markup,
+  // supaya markup dan logika tidak bisa berbeda diam-diam.
+  pilihRuang('dashboard');
+}
+
+// Kelompok foto di dalam ruang Foto. Tiap nama dipakai dua kali: id tombolnya
+// `tab-<nama>` dan id wadah isinya `panel-<nama>`. Nama wadah di dalamnya
+// dipasangkan dengan GRUP di admin-foto.js.
+const TAB = ['beranda', 'acara', 'portofolio', 'tentang'];
 
 // Hanya isi tab aktif yang terlihat. tabindex diputar supaya satu baris tab
-// menjadi satu perhentian Tab, bukan lima, sesuai pola tab ARIA: masuk dengan
-// Tab, pindah dengan panah.
+// menjadi satu perhentian Tab, bukan empat, sesuai pola tab ARIA: masuk
+// dengan Tab, pindah dengan panah.
 function pilihTab(nama, fokus) {
   TAB.forEach((n) => {
     const aktif = n === nama;
@@ -53,7 +85,7 @@ function siapkanTab() {
   });
   // Keadaan awal ditegaskan dari JavaScript, bukan dipercayakan ke markup,
   // supaya markup dan logika tidak bisa berbeda diam-diam.
-  pilihTab('pengaturan', false);
+  pilihTab('beranda', false);
 }
 
 // Enam kolom bertipe text. Kolom area ditangani terpisah karena tipenya
@@ -182,6 +214,15 @@ async function simpan(e) {
   pantauBuild(hasil, diperbarui);
 }
 
+// Satu pintu masuk untuk seluruh isi panel, dipakai sesudah sesi ditemukan
+// maupun sesudah login. Dashboard didahulukan karena itu ruang yang terbuka
+// pertama; dua ruang lain diisi di belakangnya.
+async function muatPanel() {
+  muatDasbor();
+  await muatPengaturan();
+  await muatFoto();
+}
+
 async function mulai() {
   keadaan('memuat');
   // Tanpa try/catch, Supabase yang tidak terjangkau membuat halaman ini
@@ -195,8 +236,7 @@ async function mulai() {
     if (data.session) {
       el('adm-siapa').textContent = data.session.user.email;
       keadaan('panel');
-      await muatPengaturan();
-      await muatFoto();
+      await muatPanel();
       return;
     }
     keadaan('login');
@@ -230,8 +270,7 @@ el('adm-login').addEventListener('submit', async (e) => {
   }
   el('adm-siapa').textContent = data.user.email;
   keadaan('panel');
-  await muatPengaturan();
-  await muatFoto();
+  await muatPanel();
 });
 
 el('adm-keluar').addEventListener('click', async () => {
@@ -242,5 +281,16 @@ el('adm-keluar').addEventListener('click', async () => {
   keadaan('login');
 });
 
+// Keempat kartu Dashboard memotret keadaan saat halaman dibuka. Sesudah
+// sebuah build selesai, angkanya basi sampai halaman dimuat ulang, jadi ada
+// satu tombol yang menghitungnya lagi tanpa memuat ulang seisi panel.
+el('adm-segarkan').addEventListener('click', async () => {
+  const tombol = el('adm-segarkan');
+  tombol.disabled = true;
+  await muatDasbor();
+  tombol.disabled = false;
+});
+
+siapkanRuang();
 siapkanTab();
 mulai();
