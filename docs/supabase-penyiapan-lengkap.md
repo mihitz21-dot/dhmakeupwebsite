@@ -93,6 +93,8 @@ create table if not exists foto (
   slot        text primary key,
   berkas      text,
   alt         text,
+  keterangan  text,
+  kategori    text,
   lebar       int,
   tinggi      int,
   diperbarui  timestamptz not null default now()
@@ -106,6 +108,27 @@ insert into foto (slot) values
   ('plat-06'), ('plat-07'), ('plat-08'), ('plat-09'),
   ('perias')
 on conflict (slot) do nothing;
+
+-- Kategori kesembilan posisi portofolio WAJIB terisi dan WAJIB salah satu dari
+-- enam nilai di bawah. Filter di halaman portofolio hanya mengenal keenamnya,
+-- dan foto berkategori kosong atau asing hilang dari semua filter termasuk
+-- tombol "Semua". Karena itu build sengaja digagalkan kalau ada yang tidak sah,
+-- bukan dibiarkan jalan dengan foto yang menghilang diam-diam.
+-- Keenam nilai sah: soft-glam, natural, adat, anak, photoshoot, proses.
+update foto set keterangan = 'Rias pengantin'              where slot = 'beranda-01';
+update foto set keterangan = 'Lamaran'                     where slot = 'beranda-02';
+update foto set keterangan = 'Natural look'                where slot = 'beranda-03';
+update foto set keterangan = 'Kids makeup'                 where slot = 'beranda-04';
+
+update foto set keterangan = 'Soft glam, resepsi malam',     kategori = 'soft-glam'  where slot = 'plat-01';
+update foto set keterangan = 'Soft glam, kulit lembap',      kategori = 'soft-glam'  where slot = 'plat-02';
+update foto set keterangan = 'Natural, akad pagi',           kategori = 'natural'    where slot = 'plat-03';
+update foto set keterangan = 'Adat, aksen emas',             kategori = 'adat'       where slot = 'plat-04';
+update foto set keterangan = 'Photoshoot, lampu studio',     kategori = 'photoshoot' where slot = 'plat-05';
+update foto set keterangan = 'Natural, cahaya matahari',     kategori = 'natural'    where slot = 'plat-06';
+update foto set keterangan = 'Kids makeup, pentas sekolah',  kategori = 'anak'       where slot = 'plat-07';
+update foto set keterangan = 'Soft glam, acara siang',       kategori = 'soft-glam'  where slot = 'plat-08';
+update foto set keterangan = 'Persiapan alat sebelum mulai', kategori = 'proses'     where slot = 'plat-09';
 
 grant select on public.foto to anon;
 grant select, update on public.foto to authenticated;
