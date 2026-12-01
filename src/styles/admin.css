@@ -479,3 +479,151 @@ button.adm-nav__btn.is-aktif:hover {
   .adm-foto-baris img, .adm-foto-kosong { max-width: 10rem; }
   .adm-foto-aksi input[type="file"] { flex-basis: 100%; }
 }
+
+/* ----------------------------------------------- panel bawah dashboard
+   Tiga panel di bawah baris kartu angka: "Yang masih perlu diisi", "Aksi
+   cepat", dan "Foto terbaru".
+
+   Susunannya di layar lebar: panel pertama memakai seluruh lebar isi di
+   baris atas, dua panel lain berbagi baris di bawahnya. Pilihan itu bukan
+   selera. Panel pertama memuat lima kelompok, salah satunya sembilan posisi
+   portofolio, jadi di dalam satu kolom sempit ia tumbuh sampai sekitar 900
+   piksel sementara dua panel di sebelahnya berhenti di 450, dan sisanya
+   menjadi ruang kosong tinggi di kanan, persis penyakit yang hendak dibuang
+   dari ruang ini. Dengan lebar penuh, kelompoknya duduk berdampingan empat
+   kolom, panelnya jadi separuh lebih pendek, dan "Foto terbaru" di bawahnya
+   cukup lebar untuk memuat keenam pratinjau dalam satu baris.
+
+   Di bawah 46rem ketiganya menumpuk satu kolom. */
+.adm-panel-set {
+  display: grid; gap: var(--s-2); align-items: start;
+  margin-top: var(--s-4);
+}
+@media (min-width: 46rem) {
+  .adm-panel-set { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #adm-perlu { grid-column: 1 / -1; }
+}
+
+/* Bentuk kotak panel disamakan dengan kartu angka dan kartu foto: kertas,
+   garis tipis, sudut besar. Tidak ada palet baru. */
+.adm-kotak {
+  min-width: 0;
+  padding: var(--s-3);
+  background: var(--paper);
+  border: 1px solid var(--rule-soft); border-radius: var(--r-lg);
+  box-shadow: 0 1px 2px rgba(35, 28, 26, 0.04), 0 10px 26px rgba(35, 28, 26, 0.05);
+}
+/* Tepi atas emas menandai panel yang paling sering dipakai, gestur yang sama
+   dengan kartu angka yang sudah siap. */
+.adm-kotak--utama { border-top: 2px solid var(--gold); }
+.adm-kotak__judul {
+  margin: 0 0 var(--s-2);
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--rule-soft);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.15rem; line-height: 1.25; color: var(--ink);
+}
+/* Satu kalimat di dalam panel: keadaan memuat, keadaan kosong, dan keadaan
+   "semuanya sudah terisi". Ketiganya kalimat, bukan kotak hampa. */
+.adm-kotak__kabar {
+  margin: 0; max-width: 60ch;
+  font-size: 0.88rem; line-height: 1.6; color: var(--ink-soft);
+}
+
+/* --------------------------------------------- panel: yang perlu diisi */
+/* Kelompoknya dialirkan sebagai kolom teks, bukan sebagai grid.
+   Alasannya panjang bloknya tidak sama dan jumlahnya berubah: Portofolio
+   memuat sembilan posisi, Tentang satu, dan tiap kelompok yang sudah terisi
+   hilang sama sekali dari panel ini. Grid empat kolom menaruh blok kelima di
+   baris sendiri dan meninggalkan tiga perempat baris itu kosong, persis
+   kekosongan yang hendak dibuang dari ruang ini. Kolom teks membagi
+   tingginya sendiri, jadi tidak ada lubang seperti itu berapa pun blok yang
+   tersisa. break-inside wajib: tanpa itu satu blok bisa terbelah dua kolom
+   di tengah daftarnya. */
+#adm-perlu-isi { columns: 13rem; column-gap: var(--s-2); }
+/* Kalimat dan kotak galat bicara tentang panelnya, bukan tentang satu
+   kelompok, jadi keduanya memakai seluruh lebar panel. */
+#adm-perlu-isi > .adm-kotak__kabar,
+#adm-perlu-isi > .outcome { column-span: all; }
+
+.adm-perlu__grup {
+  min-width: 0;
+  break-inside: avoid; page-break-inside: avoid;
+  display: flex; flex-direction: column; gap: 0.6rem;
+  margin-bottom: var(--s-2);
+  padding: var(--s-2);
+  background: var(--canvas);
+  border: 1px solid var(--rule-soft); border-radius: var(--r);
+}
+/* Blok terakhir di tiap kolom tidak boleh menyisakan jarak di dasar panel. */
+.adm-perlu__grup:last-child { margin-bottom: 0; }
+.adm-perlu__kop {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem;
+}
+.adm-perlu__nama {
+  margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--ink);
+}
+.adm-perlu__angka {
+  margin: 0;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--rose);
+}
+.adm-perlu__daftar {
+  display: grid; gap: 0.1rem;
+  margin: 0; padding: 0; list-style: none;
+  font-size: 0.85rem; line-height: 1.5; color: var(--ink-soft);
+}
+.adm-perlu__daftar li { position: relative; padding-left: 0.85rem; }
+.adm-perlu__daftar li::before {
+  content: ""; position: absolute; left: 0; top: 0.55em;
+  width: 5px; height: 5px; border-radius: 50%; background: var(--gold);
+}
+/* Tombolnya didorong ke dasar blok, jadi tombol di blok sebelah-sebelahnya
+   berbaris di tinggi yang sama walaupun daftarnya berbeda panjang.
+   Bantalan mendatar .btn dari site.css 1,9rem, terlalu lebar untuk blok
+   selebar 13rem; tinggi 50 piksel dari .btn tidak diubah. */
+.adm-perlu__btn {
+  margin-top: auto; align-self: start;
+  padding: 0.7rem 1.05rem; font-size: 0.82rem;
+}
+
+/* ------------------------------------------------- panel: aksi cepat */
+.adm-aksi-set { display: grid; gap: var(--s-1); }
+/* Satu baris aksi: namanya di atas, tujuannya di bawah, supaya tidak ada
+   tombol yang harus ditebak isinya. Tinggi 58 piksel, jadi ia lulus syarat
+   target sentuh dengan selisih. Tombol dan tautan memakai kelas yang sama
+   dan tampil sama: yang membedakan hanya "Lihat situs" memang tautan, karena
+   ia pergi ke halaman lain. */
+.adm-aksi__btn {
+  display: grid; gap: 0.1rem;
+  min-height: 58px; padding: 0.75rem 0.95rem;
+  background: var(--canvas);
+  border: 1px solid var(--rule); border-radius: var(--r);
+  font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+  transition: background var(--t), border-color var(--t);
+}
+.adm-aksi__btn:hover { background: var(--blush-pale); border-color: var(--rose-light); }
+.adm-aksi__nama { font-size: 0.95rem; font-weight: 600; color: var(--ink); }
+.adm-aksi__sub { font-size: 0.8rem; line-height: 1.45; color: var(--ink-soft); }
+
+/* ----------------------------------------------- panel: foto terbaru */
+/* Pratinjau 4:5, perbandingan yang sama dengan bingkai foto di situs dan di
+   ruang Foto, jadi yang terlihat di sini sama bentuknya dengan yang tayang.
+   auto-fill dengan minimum 4,75rem: di panel selebar separuh isi 1440
+   keenam pratinjau duduk dalam satu baris (terukur enam kolom sekitar 74
+   piksel), dan di ponsel barisnya menyusut sendiri jadi tiga. Jarak
+   mendatarnya lebih rapat daripada jarak tegaknya, supaya satu baris
+   pratinjau terbaca sebagai satu kelompok. */
+.adm-terbaru-set {
+  display: grid; row-gap: var(--s-2); column-gap: var(--s-1);
+  grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr));
+}
+.adm-terbaru__item { margin: 0; min-width: 0; }
+.adm-terbaru__item img {
+  display: block; width: 100%; height: auto;
+  aspect-ratio: 4 / 5; object-fit: cover;
+  background: var(--blush-pale); border-radius: var(--r);
+}
+.adm-terbaru__ket { display: grid; gap: 0.1rem; margin-top: 0.45rem; }
+.adm-terbaru__nama { font-size: 0.8rem; font-weight: 600; color: var(--ink); }
+.adm-terbaru__jam { font-size: 0.75rem; line-height: 1.4; color: var(--ink-soft); }

@@ -146,7 +146,7 @@ const KARTU = [
 
       <section class="adm-ruang" id="ruang-dashboard" aria-labelledby="judul-dashboard">
         <h2 class="adm-ruang__judul" id="judul-dashboard">Dashboard</h2>
-        <p class="adm-ruang__sub">Empat angka yang benar-benar bisa dihitung dari situs ini.</p>
+        <p class="adm-ruang__sub">Angka, daftar, dan pintasan yang semuanya dihitung dari data situs ini.</p>
         <div class="adm-kartu-set">
           {KARTU.map((c) => (
             <article class="adm-kartu" id={'kartu-' + c.k} data-state="memuat">
@@ -158,6 +158,50 @@ const KARTU = [
         </div>
         <div class="adm-kartu-ulang">
           <button class="btn btn--quiet" type="button" id="adm-segarkan">Hitung ulang</button>
+        </div>
+
+        <!-- Tiga panel di bawah baris kartu angka. Isi ketiganya digambar
+             src/scripts/admin-dasbor.js dari SATU pengambilan tabel foto dan
+             satu pengambilan tabel pengaturan, pengambilan yang sama yang
+             sudah dipakai keempat kartu di atas. Tidak ada panel yang
+             menambah permintaan jaringan sendiri.
+
+             Yang ditulis di markup hanyalah kerangka dan tombol yang
+             tujuannya tetap. Daftar posisi kosong dan pratinjau foto TIDAK
+             ada di sini: keduanya bergantung pada isi basis data, dan markup
+             yang berisi contoh akan terbaca pemilik situs sebagai data
+             sungguhan selama sepersekian detik sebelum diganti. -->
+        <div class="adm-panel-set">
+          <section class="adm-kotak adm-kotak--utama" id="adm-perlu" aria-labelledby="judul-perlu">
+            <h3 class="adm-kotak__judul" id="judul-perlu">Yang masih perlu diisi</h3>
+            <div id="adm-perlu-isi" aria-live="polite"></div>
+          </section>
+
+          <section class="adm-kotak" id="adm-aksi" aria-labelledby="judul-aksi">
+            <h3 class="adm-kotak__judul" id="judul-aksi">Aksi cepat</h3>
+            <!-- Ketiganya menuju tempat yang memang sudah ada: dua ruang di
+                 menu samping dan situs publik. Tidak ada tombol menuju fitur
+                 yang belum dibangun. -->
+            <div class="adm-aksi-set">
+              <button class="adm-aksi__btn" type="button" id="aksi-unggah">
+                <span class="adm-aksi__nama">Unggah foto</span>
+                <span class="adm-aksi__sub">Buka ruang Foto</span>
+              </button>
+              <button class="adm-aksi__btn" type="button" id="aksi-kontak">
+                <span class="adm-aksi__nama">Ubah kontak</span>
+                <span class="adm-aksi__sub">Buka ruang Pengaturan</span>
+              </button>
+              <a class="adm-aksi__btn" id="aksi-situs" href="/" target="_blank" rel="noopener">
+                <span class="adm-aksi__nama">Lihat situs</span>
+                <span class="adm-aksi__sub">Membuka situs publik di tab baru</span>
+              </a>
+            </div>
+          </section>
+
+          <section class="adm-kotak" id="adm-terbaru" aria-labelledby="judul-terbaru">
+            <h3 class="adm-kotak__judul" id="judul-terbaru">Foto terbaru</h3>
+            <div id="adm-terbaru-isi" aria-live="polite"></div>
+          </section>
         </div>
       </section>
 

@@ -1,6 +1,6 @@
 import { supabase } from '../lib/supabase';
 import {
-  terjemah, tulisKabar, pantauBuild, hentikanPantau,
+  terjemah, tulisKabar, pantauBuild, hentikanPantau, buat,
 } from './admin-umum.js';
 import { KATEGORI, kategoriSah } from '../data/foto';
 import { kecilkan } from './kecilkan.js';
@@ -9,7 +9,12 @@ import { kecilkan } from './kecilkan.js';
 // Unsur pertama tiap kelompok adalah id wadahnya di admin.astro: tiap
 // kelompok digambar ke wadahnya sendiri, satu per tab, bukan semuanya ke satu
 // wadah. Label tab yang dilihat pemilik situs ditulis di admin.astro.
-const GRUP = [
+//
+// Diekspor karena panel "Yang masih perlu diisi" di Dashboard menyebut
+// posisi foto dengan nama yang sama persis. Daftar ini TIDAK boleh ditulis
+// ulang di sana: dua daftar yang sama di dua berkas akan berbeda suatu hari,
+// dan yang pertama salah adalah yang tidak pernah dibuka orang.
+export const GRUP = [
   // Nama gaya riasan sengaja TIDAK lagi ditulis di label kelompok beranda dan
   // portofolio. Keterangan dan kategori sekarang diisi pemilik situs, jadi
   // label mati seperti "Portofolio 01, Soft glam" akan berbohong begitu ia
@@ -48,11 +53,13 @@ const GRUP = [
 const el = (id) => document.getElementById(id);
 let alamatBucket = '';
 
-function buat(tag, kelas, teks) {
-  const n = document.createElement(tag);
-  if (kelas) n.className = kelas;
-  if (teks !== undefined) n.textContent = teks;
-  return n;
+// Alamat berkas di bucket publik. Dirangkai di satu tempat saja: panel "Foto
+// terbaru" di Dashboard menggambar pratinjau dari bucket yang sama, dan
+// alamat yang dirangkai dua kali akan menyimpang begitu salah satunya
+// dibetulkan.
+export function alamatFoto(berkas) {
+  return import.meta.env.PUBLIC_SUPABASE_URL.replace(/\/+$/, '') +
+    '/storage/v1/object/public/foto/' + berkas;
 }
 
 // Satu kolom isian teks beserta labelnya. Dipakai tiga kali per baris, jadi
@@ -203,8 +210,7 @@ export async function muatFoto() {
     w.replaceChildren(buat('p', 'fine', 'Mengambil data foto...'));
   });
 
-  alamatBucket = import.meta.env.PUBLIC_SUPABASE_URL.replace(/\/+$/, '') +
-    '/storage/v1/object/public/foto/';
+  alamatBucket = alamatFoto('');
 
   let data;
   try {

@@ -27,7 +27,11 @@ const RUANG = ['dashboard', 'foto', 'pengaturan'];
 
 // Hanya satu ruang yang terlihat sekaligus. aria-current menandai yang
 // sedang dibuka untuk pembaca layar; kelas menandainya untuk mata.
-function pilihRuang(nama) {
+//
+// Diekspor supaya tombol di panel Dashboard memakai pemindah ruang yang SAMA
+// dengan menu samping, bukan salinannya. Dua pemindah ruang berarti dua
+// definisi "ruang mana yang terbuka", dan suatu hari keduanya akan berbeda.
+export function pilihRuang(nama) {
   RUANG.forEach((n) => {
     const aktif = n === nama;
     const tombol = el('nav-' + n);
@@ -55,7 +59,11 @@ const TAB = ['beranda', 'acara', 'portofolio', 'tentang'];
 // Hanya isi tab aktif yang terlihat. tabindex diputar supaya satu baris tab
 // menjadi satu perhentian Tab, bukan empat, sesuai pola tab ARIA: masuk
 // dengan Tab, pindah dengan panah.
-function pilihTab(nama, fokus) {
+//
+// Diekspor dengan alasan yang sama dengan pilihRuang: tombol "Buka Beranda"
+// dan kawan-kawannya di Dashboard harus membuka tab kelompok lewat pemindah
+// yang sudah ada di sini.
+export function pilihTab(nama, fokus) {
   TAB.forEach((n) => {
     const aktif = n === nama;
     const tombol = el('tab-' + n);
@@ -91,7 +99,10 @@ function siapkanTab() {
 // Enam kolom bertipe text. Kolom area ditangani terpisah karena tipenya
 // text[] di basis data, jadi formulir ini punya tujuh kolom: enam di sini
 // ditambah satu kolom area.
-const KOLOM = [
+//
+// Diekspor karena panel "Yang masih perlu diisi" di Dashboard menyebut kolom
+// yang masih kosong dengan label yang sama dengan label di formulir ini.
+export const KOLOM = [
   ['whatsapp',        'Nomor WhatsApp',        'tel'],
   ['instagram',       'Username Instagram',    'text'],
   ['email',           'Alamat email',          'email'],

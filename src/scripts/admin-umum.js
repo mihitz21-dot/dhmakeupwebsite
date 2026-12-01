@@ -19,6 +19,17 @@ export function terjemah(pesan) {
   return 'Sebabnya: ' + pesan;
 }
 
+// Satu simpul DOM beserta kelas dan teksnya. Dipakai ketiga berkas admin,
+// jadi ia tinggal di sini, bukan disalin ke masing-masing. Teks selalu masuk
+// lewat textContent: tidak ada satu pun nilai dari basis data yang bisa
+// berubah menjadi markup.
+export function buat(tag, kelas, teks) {
+  const n = document.createElement(tag);
+  if (kelas) n.className = kelas;
+  if (teks !== undefined) n.textContent = teks;
+  return n;
+}
+
 // Nilai dari basis data dan pesan galat tidak pernah dirangkai ke dalam
 // string HTML. Judul dan isi dipasang lewat textContent, jadi tanda kutip
 // atau tanda kurung sudut di dalamnya tidak bisa berubah jadi markup.
