@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Ornamen from "../components/Ornamen.astro";
 import Plate from '../components/Plate.astro';
 ---
 <Base
@@ -9,7 +10,6 @@ import Plate from '../components/Plate.astro';
 >
 
   <section class="band band--tight">
-    <span class="ghost-no ghost-no--tr" aria-hidden="true">02</span>
     <div class="wrap">
       <p class="hero__eyebrow reveal">Layanan</p>
       <h1 class="display display--sm reveal" style="max-width:17ch;">Yang sebenarnya Anda dapat, per jenis acara</h1>
@@ -21,6 +21,7 @@ import Plate from '../components/Plate.astro';
     <div class="wrap">
       <Plate no="01" label="Gaya riasan" class="reveal" />
       <h2 class="h2 reveal">Tiga gaya riasan</h2>
+      <Ornamen class="reveal" />
       <p class="lede reveal" style="margin:1.25rem 0 3.5rem;">Gaya ini yang dipilih dulu, baru menyesuaikan dengan acaranya.</p>
       <div class="spec">
         <article class="spec__item spec__item--a reveal">
@@ -46,10 +47,10 @@ import Plate from '../components/Plate.astro';
   </section>
 
   <section class="band band--ink band--tall" aria-labelledby="acara-h">
-    <span class="ghost-no ghost-no--bl" aria-hidden="true">02</span>
     <div class="wrap">
       <Plate no="02" label="Per jenis acara" class="reveal" />
       <h2 class="h2 reveal" id="acara-h">Per jenis acara</h2>
+      <Ornamen class="reveal" />
 
       <div style="margin-top:3rem;border-top:1px solid rgba(255,255,255,0.18);">
         <article id="wedding" class="reveal" style="border-bottom:1px solid rgba(255,255,255,0.18);padding:2.5rem 0;">
@@ -104,6 +105,7 @@ import Plate from '../components/Plate.astro';
     <div class="wrap wrap--col">
       <Plate no="03" label="Cara kerja" class="reveal" />
       <h2 class="h2 reveal" id="cara-kerja-h" style="max-width:18ch;">Hal yang biasanya ditanyakan sebelum memesan</h2>
+      <Ornamen class="reveal" />
       <div class="faq reveal" style="margin-top:3rem;">
         <details>
           <summary>Hairdo bisa diganti penataan hijab tanpa tambahan biaya?</summary>
@@ -133,6 +135,7 @@ import Plate from '../components/Plate.astro';
     <div class="wrap closer reveal">
       <div>
         <h2 class="display display--sm" id="tutup-h">Belum yakin paket mana yang pas?</h2>
+        <Ornamen />
         <p class="lede" style="margin-top:1.5rem;">Kirim saja jenis acara dan jam mulainya. Kami yang menyarankan paketnya.</p>
       </div>
       <div class="btn-row">

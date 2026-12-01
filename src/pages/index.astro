@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Ornamen from "../components/Ornamen.astro";
 import { teleponPlus } from '../lib/telepon';
 import Plate from '../components/Plate.astro';
 import PhotoSlot from '../components/PhotoSlot.astro';
@@ -72,7 +73,6 @@ const ldJson = JSON.stringify(ld, null, 2).replace(/</g, '\\u003c');
 >
 
   <section class="hero">
-    <span class="ghost-no ghost-no--tr" aria-hidden="true">01</span>
     <div class="wrap hero__grid">
       <div class="hero__copy reveal">
         <p class="hero__eyebrow">Perias Bandung &middot; Subang &middot; Cimahi &middot; Jakarta</p>
@@ -110,6 +110,7 @@ const ldJson = JSON.stringify(ld, null, 2).replace(/</g, '\\u003c');
     <div class="wrap">
       <Plate no="02" label="Yang dikerjakan" class="reveal" />
       <h2 class="h2 reveal" id="spes-h" style="max-width:17ch;">Tiga hal yang kami kerjakan tiap minggu</h2>
+      <Ornamen class="reveal" />
       <p class="lede reveal" style="margin:1.25rem 0 3.5rem;">Bukan daftar panjang yang menjanjikan segalanya. Tiga ini yang paling sering dipesan, dan tiga ini yang paling kami kuasai.</p>
 
       <div class="spec">
@@ -136,13 +137,13 @@ const ldJson = JSON.stringify(ld, null, 2).replace(/</g, '\\u003c');
   </section>
 
   <section class="band band--ink band--tall" aria-labelledby="acara-h">
-    <span class="ghost-no ghost-no--bl" aria-hidden="true">03</span>
     <div class="wrap">
       <p class="pull reveal">&ldquo;My goal is simple, to make you look stunning and feel unforgettable.&rdquo;</p>
       <hr class="rule-double reveal" style="margin:3.5rem 0;">
 
       <Plate no="03" label="Jenis acara" class="reveal" />
       <h2 class="h2 reveal" id="acara-h">Acara yang biasa kami tangani</h2>
+      <Ornamen class="reveal" />
 
       <!-- Lima plat kecil di daftar ini memakai slot acara-01 sampai acara-05.
            Fotonya diunggah lewat halaman admin, bukan ditulis di berkas ini:
@@ -184,6 +185,7 @@ const ldJson = JSON.stringify(ld, null, 2).replace(/</g, '\\u003c');
       <Plate no="04" label="Arsip" class="reveal" />
       <div class="closer reveal" style="margin-bottom:3rem;">
         <h2 class="h2" id="karya-h">Arsip hasil rias</h2>
+        <Ornamen />
         <a class="btn btn--quiet" href="/portofolio">Buka portofolio lengkap</a>
       </div>
 
@@ -197,36 +199,36 @@ const ldJson = JSON.stringify(ld, null, 2).replace(/</g, '\\u003c');
           <div class="shot__frame">
             <PhotoSlot slot="beranda-01" no="01" label="Rias pengantin" />
           </div>
-          <figcaption><span class="shot__no">01</span><span class="shot__txt">Rias pengantin, rasio 4:6</span></figcaption>
+          <figcaption><span class="shot__txt">Rias pengantin, rasio 4:6</span></figcaption>
         </figure>
         <figure class="shot shot--w4 shot--wide reveal" style="--i:1">
           <div class="shot__frame">
             <PhotoSlot slot="beranda-02" no="02" label="Lamaran" />
           </div>
-          <figcaption><span class="shot__no">02</span><span class="shot__txt">Lamaran, rasio 16:12</span></figcaption>
+          <figcaption><span class="shot__txt">Lamaran, rasio 16:12</span></figcaption>
         </figure>
         <figure class="shot shot--w4 shot--wide shot--drop reveal" style="--i:2">
           <div class="shot__frame">
             <PhotoSlot slot="beranda-03" no="03" label="Natural" />
           </div>
-          <figcaption><span class="shot__no">03</span><span class="shot__txt">Natural, rasio 16:12</span></figcaption>
+          <figcaption><span class="shot__txt">Natural, rasio 16:12</span></figcaption>
         </figure>
         <figure class="shot shot--w2 shot--tall reveal" style="--i:3">
           <div class="shot__frame">
             <PhotoSlot slot="beranda-04" no="04" label="Kids makeup" />
           </div>
-          <figcaption><span class="shot__no">04</span><span class="shot__txt">Kids makeup, rasio 4:6</span></figcaption>
+          <figcaption><span class="shot__txt">Kids makeup, rasio 4:6</span></figcaption>
         </figure>
       </div>
     </div>
   </section>
 
   <section class="band band--rose band--tall" aria-labelledby="paket-h">
-    <span class="ghost-no ghost-no--tr" aria-hidden="true">05</span>
     <div class="wrap">
       <Plate no="05" label="Paket" class="reveal" />
       <div class="closer reveal" style="margin-bottom:3rem;">
         <h2 class="h2" id="paket-h" style="max-width:18ch;">Tiga paket, dibedakan oleh jumlah touch up</h2>
+        <Ornamen />
         <a class="btn btn--quiet" href="/paket">Rincian dan tambahan</a>
       </div>
 
@@ -254,6 +256,7 @@ const ldJson = JSON.stringify(ld, null, 2).replace(/</g, '\\u003c');
     <div class="wrap closer reveal">
       <div>
         <h2 class="display display--sm" id="tutup-h">Tanggal akhir pekan paling cepat penuh.</h2>
+        <Ornamen />
         <p class="lede" style="margin-top:1.5rem;">Kirim tanggal Anda dulu, nanti kami balas kosong atau tidaknya. Tidak ada kewajiban lanjut sesudah itu.</p>
       </div>
       <div class="btn-row">

@@ -14,8 +14,13 @@ import '../styles/admin.css';
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 </head>
 <body>
-<main id="main" class="wrap band band--tight">
-  <h1 class="h2">Pengaturan situs</h1>
+<main id="main" class="wrap band band--tight adm">
+  <header class="adm-kop">
+    <p class="adm-kop__merek">DH Makeup Studio</p>
+    <h1 class="h2 adm-kop__judul">Pengaturan situs</h1>
+    <p class="adm-kop__sub">Ruang kerja pemilik situs. Apa pun yang disimpan di sini
+      membangun ulang situs, sekitar dua menit sebelum terlihat pengunjung.</p>
+  </header>
 
   <div id="adm-memuat" class="outcome" data-state="empty">
     <p class="outcome__title">Memeriksa sesi</p>
@@ -37,7 +42,7 @@ import '../styles/admin.css';
   </form>
 
   <section id="adm-panel" class="adm-panel" hidden>
-    <p class="fine">Masuk sebagai <span id="adm-siapa"></span>.
+    <p class="fine adm-sesi">Masuk sebagai <span id="adm-siapa"></span>.
       <button class="btn btn--quiet" type="button" id="adm-keluar">Keluar</button></p>
 
     <!-- Nama tab di sini dipasangkan dengan wadah foto di admin-foto.js lewat

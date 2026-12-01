@@ -24,20 +24,52 @@ input[type="password"]:focus { border-color: var(--rose); }
 .adm-bar { position: sticky; bottom: 0; background: var(--canvas);
   border-top: 1px solid var(--rule); padding: var(--s-2) 0; margin-top: var(--s-3); }
 
-/* Bagian foto. Bingkai pratinjau 72x90 mengikuti perbandingan 4:5 yang
-   dipakai bingkai foto di situs, jadi yang terlihat di admin sama bentuknya
-   dengan yang nanti tayang. */
-.adm-foto-baris { display: grid; grid-template-columns: 72px 1fr;
-  gap: var(--s-2); align-items: start; padding: var(--s-2) 0;
-  border-top: 1px solid var(--rule); }
-.adm-foto-baris img { width: 72px; height: 90px; object-fit: cover;
+/* Bagian foto. Perbandingan pratinjau tetap 4:5, sama dengan bingkai foto di
+   situs, jadi yang terlihat di admin sama bentuknya dengan yang nanti tayang.
+
+   Ukurannya dulu 72x90 piksel mati. Selebar itu wajah di dalam foto cuma
+   belasan piksel, jadi pemilik situs tidak bisa menilai foto mana yang
+   dipasangnya; ia hanya bisa membaca namanya. Sekarang lebarnya ikut lebar
+   layar, dengan batas bawah 104 piksel di ponsel dan batas atas 168 piksel di
+   layar lebar. Atribut width dan height di <img> tetap 72x90 dan tidak
+   diubah: itu cuma petunjuk perbandingan untuk memesan ruang, dan
+   perbandingannya masih 4:5 yang sama. */
+.adm-panel { --pratinjau: clamp(104px, 24vw, 168px); }
+
+/* Tiap posisi foto berdiri sebagai satu kartu, bukan baris yang hanya
+   dipisah garis. Satu kartu satu pekerjaan: lihat fotonya, perbaiki
+   keterangannya, ganti atau hapus. */
+.adm-foto-baris { display: grid; grid-template-columns: var(--pratinjau) 1fr;
+  gap: var(--s-3); align-items: start;
+  padding: var(--s-3); margin-bottom: var(--s-3);
+  background: var(--paper); border: 1px solid var(--rule-soft);
+  border-radius: var(--r); }
+.adm-foto-baris img, .adm-foto-kosong {
+  width: 100%; height: auto; aspect-ratio: 4 / 5;
   border-radius: var(--r); display: block; }
-.adm-foto-kosong { width: 72px; height: 90px; border: 1px dashed var(--rule);
-  border-radius: var(--r); display: grid; place-items: center;
-  font-size: 0.7rem; color: var(--ink-soft); text-align: center; }
+.adm-foto-baris img { object-fit: cover; background: var(--blush-pale); }
+.adm-foto-kosong { border: 1px dashed var(--rule);
+  display: grid; place-items: center;
+  font-size: 0.75rem; color: var(--ink-soft); text-align: center; }
+
+/* Nama posisi adalah judul kartunya, jadi dibuat terbaca sebagai judul,
+   bukan sebagai catatan kaki seperti .fine di site.css. */
+.adm-foto-baris .fine { margin: 0 0 var(--s-2);
+  padding-bottom: 0.5rem; border-bottom: 1px solid var(--rule-soft);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.05rem; color: var(--ink); }
+
+/* Isian keterangan tidak perlu selebar kartu. Di layar 1440 ia terukur 988
+   piksel, dan baris teks sepanjang itu susah dibaca ulang. */
+.adm-foto-baris .field input[type="text"] { max-width: min(100%, 34rem); }
+
 .adm-foto-aksi { display: flex; flex-wrap: wrap; gap: var(--s-2);
-  align-items: center; margin-top: var(--s-2); }
-.adm-foto-aksi input[type="file"] { font: inherit; font-size: 0.85rem; }
+  align-items: center; margin-top: var(--s-3);
+  padding-top: var(--s-2); border-top: 1px dashed var(--rule-soft); }
+.adm-foto-aksi input[type="file"] { font: inherit; font-size: 0.85rem;
+  padding: 0.5rem 0.6rem; background: var(--canvas);
+  border: 1px solid var(--rule); border-radius: var(--r-sm); }
+.adm-foto-baris .outcome { margin-top: var(--s-2); }
 
 /* Menu tab. Lima tab sejajar di satu baris. Di lebar ponsel barisnya
    menggulung sendiri ke samping, jadi halaman di belakangnya tidak pernah
@@ -85,3 +117,74 @@ input[type="password"]:focus { border-color: var(--rose); }
    memilih foto. */
 .adm-foto-aksi { min-width: 0; }
 .adm-foto-aksi input[type="file"] { min-width: 0; max-width: 100%; flex: 1 1 10rem; }
+
+/* ------------------------------------------------------------------ kop
+   Halaman ini sebelumnya hanya meminjam gaya situs utama, sehingga tampil
+   sebagai satu judul lalu seonggok kolom isian. Kop memberinya pangkal:
+   milik siapa halaman ini, apa namanya, dan apa akibat menekan Simpan. */
+.adm-kop {
+  position: relative;
+  margin-bottom: var(--s-4);
+  padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--rule);
+}
+/* Garis emas tipis di atas kop, gestur yang sama dengan tepi panel di situs
+   utama, supaya alat kerja ini masih terasa satu keluarga dengan situsnya. */
+.adm-kop::before {
+  content: ""; position: absolute; left: 0; right: 0; top: calc(-1 * var(--s-3));
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold-soft), transparent 70%);
+}
+.adm-kop__merek {
+  margin: 0 0 0.6rem;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--rose);
+}
+.adm-kop__judul { margin: 0; }
+.adm-kop__sub {
+  margin: var(--s-2) 0 0; max-width: 52ch;
+  font-size: 0.92rem; color: var(--ink-soft);
+}
+
+/* Baris sesi dijadikan satu kepingan utuh supaya tombol Keluar tidak lagi
+   mengambang di tengah kalimat. */
+.adm-sesi {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;
+  margin: 0 0 var(--s-3);
+  padding: 0.5rem 0.9rem;
+  background: var(--paper); border: 1px solid var(--rule-soft);
+  border-radius: var(--r);
+}
+
+/* Napas antar bagian: tab, isi tab, dan kartu foto masing-masing dapat jarak
+   yang berbeda, supaya mata tahu mana yang satu kelompok. */
+.adm-panel { margin-top: var(--s-4); }
+.adm-tablist { margin-top: var(--s-2); }
+.adm-tabpanel { margin-top: var(--s-4); }
+.adm-login { margin-top: var(--s-4); }
+
+/* Panel pengaturan diberi bentuk yang sama dengan kartu foto, supaya kedua
+   tab terasa dari alat yang sama. */
+#adm-isi .form {
+  padding: var(--s-3);
+  background: var(--paper); border: 1px solid var(--rule-soft);
+  border-radius: var(--r);
+}
+#adm-isi .adm-bar { background: var(--paper); }
+
+/* Kolom pilih berkas tetap boleh menyusut di ponsel (aturan di atas), tapi di
+   layar lebar ia tidak perlu memanjang sampai 1000 piksel hanya untuk memuat
+   tulisan "No file chosen". Dibatasi supaya tombol Unggah dan Hapus berdiri
+   di sebelahnya, bukan terlempar ke ujung kanan kartu. */
+.adm-foto-aksi input[type="file"] { flex-grow: 0; flex-basis: 22rem; }
+
+/* Di ponsel pratinjau dan isian tidak muat berdampingan: pratinjau 104 piksel
+   plus bantalan kartu menyisakan sekitar 175 piksel untuk kolom isian, dan
+   keterangan foto jadi tidak terbaca saat diketik. Di bawah 34rem kartu
+   ditumpuk: pratinjau di atas, pekerjaannya di bawah, selebar kartu. */
+@media (max-width: 33.99rem) {
+  .adm-foto-baris { grid-template-columns: 1fr; gap: var(--s-2);
+    padding: var(--s-2) var(--s-2) var(--s-3); }
+  .adm-foto-baris img, .adm-foto-kosong { max-width: 10rem; }
+  .adm-foto-aksi input[type="file"] { flex-basis: 100%; }
+}

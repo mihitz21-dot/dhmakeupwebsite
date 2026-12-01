@@ -12,3 +12,30 @@
   align-items: center;
   min-height: 44px;
 }
+
+/* ------------------------------------------------- ornamen bunga garis
+   Dipasang tepat di bawah judul tiap bagian lewat src/components/Ornamen.astro.
+
+   Ukurannya ditulis dalam em terhadap font-size ornamennya sendiri, dan
+   font-size itu ikut lebar layar. Tidak ada satu pun ukuran piksel mati di
+   sini, jadi di ponsel ornamennya menyusut bersama sisa halaman alih-alih
+   memakan satu baris penuh.
+
+   Warnanya memakai variabel emas yang sudah ada di site.css. Emas di atas
+   kertas hanya sekitar 2:1, jadi ia memang hanya boleh jadi ornamen, tidak
+   pernah jadi teks atau penanda yang membawa arti. Di panel gelap dipakai
+   --gold-lit, sama seperti garis dan nomor plat di sana. */
+.ornamen {
+  display: block;
+  font-size: clamp(0.85rem, 1.6vw, 1.15rem);
+  line-height: 0;
+  margin-top: 1.1em;
+  color: var(--gold);
+}
+.ornamen svg { display: block; width: 8em; height: 1.6em; }
+.band--ink .ornamen, .band--rose .ornamen { color: var(--gold-lit); }
+
+/* Judul penutup berdiri di kolom yang sejajar dengan tombolnya. Ornamen di
+   bawahnya diberi jarak sedikit lebih longgar supaya tidak menempel ke
+   paragraf yang menyusul. */
+.closer .ornamen { margin-top: 1.25em; }

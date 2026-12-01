@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Ornamen from "../components/Ornamen.astro";
 import Plate from '../components/Plate.astro';
 import Kontak from '../components/Kontak.astro';
 import { getSite, rupiah } from '../data/site';
@@ -12,7 +13,6 @@ const site = await getSite();
 >
 
   <section class="band band--tight">
-    <span class="ghost-no ghost-no--tr" aria-hidden="true">07</span>
     <div class="wrap">
       <p class="hero__eyebrow reveal">Kontak</p>
       <h1 class="display reveal" style="max-width:14ch;">Sebutkan tanggalnya lebih dulu.</h1>
@@ -24,6 +24,7 @@ const site = await getSite();
     <div class="wrap wrap--col">
       <Plate no="01" label="Saluran" class="reveal" />
       <h2 class="h2 reveal" id="saluran-h">Jalur yang tersedia</h2>
+      <Ornamen class="reveal" />
 
       <div class="notice reveal" style="margin-top:2rem;">
         <strong>Catatan untuk pemilik situs</strong>
@@ -81,6 +82,7 @@ const site = await getSite();
     <div class="wrap wrap--col">
       <Plate no="02" label="Cek tanggal" class="reveal" />
       <h2 class="h2 reveal" id="form-h" style="max-width:18ch;">Susun pesan untuk dikirim ke WhatsApp</h2>
+      <Ornamen class="reveal" />
       <p class="lede reveal" style="margin-top:1.5rem;">Situs ini belum tersambung ke server, jadi formulir di bawah tidak mengirim apa pun diam-diam. Yang dilakukannya: merapikan isian Anda menjadi satu pesan siap tempel, supaya Anda tidak perlu mengetik ulang semuanya di WhatsApp.</p>
 
       <form class="form reveal" id="booking-form" novalidate style="margin-top:2.5rem;">
@@ -159,10 +161,10 @@ const site = await getSite();
   </section>
 
   <section class="band band--ink band--tall" aria-labelledby="sebelum-h">
-    <span class="ghost-no ghost-no--bl" aria-hidden="true">03</span>
     <div class="wrap wrap--col">
       <Plate no="03" label="Sebelum mengirim" class="reveal" />
       <h2 class="h2 reveal" id="sebelum-h">Sebelum Anda mengirim</h2>
+      <Ornamen class="reveal" />
       <div class="faq reveal" style="margin-top:3rem;">
         <details>
           <summary>Saya belum tahu mau paket yang mana</summary>

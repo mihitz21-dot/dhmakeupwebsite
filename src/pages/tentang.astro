@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Ornamen from "../components/Ornamen.astro";
 import Plate from '../components/Plate.astro';
 import PhotoSlot from '../components/PhotoSlot.astro';
 ---
@@ -10,7 +11,6 @@ import PhotoSlot from '../components/PhotoSlot.astro';
 >
 
   <section class="hero">
-    <span class="ghost-no ghost-no--tr" aria-hidden="true">05</span>
     <div class="wrap hero__grid">
       <div class="hero__copy reveal">
         <p class="hero__eyebrow">Tentang</p>
@@ -33,6 +33,7 @@ import PhotoSlot from '../components/PhotoSlot.astro';
     <div class="wrap wrap--col">
       <Plate no="01" label="Cara bekerja" class="reveal" />
       <h2 class="h2 reveal" id="cerita-h">Cara kami bekerja</h2>
+      <Ornamen class="reveal" />
       <div class="reveal" style="margin-top:2.5rem;display:grid;gap:1.5rem;">
         <p class="prose drop">DH Makeup Studio melayani rias untuk wedding, lamaran, pre-wedding, wisuda, photoshoot, dan acara keluarga. Basis kami di Bandung, Subang, dan Cimahi, dan kami rutin mengerjakan acara di Jakarta. Untuk kota lain, kami bisa diajak selama jadwalnya memungkinkan.</p>
         <p class="prose">Spesialisasi kami ada tiga: <strong>soft glam, natural look, dan kids makeup</strong>. Tiga itu yang paling sering dipesan dan tiga itu yang paling kami kuasai. Kami tidak mengaku bisa semua gaya, karena gaya yang jarang dikerjakan biasanya terlihat jarang dikerjakan.</p>
@@ -42,12 +43,12 @@ import PhotoSlot from '../components/PhotoSlot.astro';
   </section>
 
   <section class="band band--rose band--tall" aria-labelledby="pegangan-h">
-    <span class="ghost-no ghost-no--bl" aria-hidden="true">02</span>
     <div class="wrap">
       <p class="pull reveal">&ldquo;Natural, soft glam, &amp; timeless beauty. Kami siap mendampingi momen spesial Anda di Bandung, Subang, Jakarta, dan sekitarnya.&rdquo;</p>
       <hr class="rule-double reveal" style="margin:3.5rem 0;">
       <Plate no="02" label="Pegangan" class="reveal" />
       <h2 class="h2 reveal" id="pegangan-h">Empat hal yang tidak kami tawar</h2>
+      <Ornamen class="reveal" />
       <ul class="occasions reveal" style="margin-top:3rem;">
         <li><div>
           <span class="occ__no">01</span>
@@ -77,6 +78,7 @@ import PhotoSlot from '../components/PhotoSlot.astro';
     <div class="wrap wrap--col">
       <Plate no="03" label="Catatan" class="reveal" />
       <h2 class="h2 reveal" id="angka-h">Soal pengalaman dan jumlah klien</h2>
+      <Ornamen class="reveal" />
       <p class="prose reveal" style="margin-top:1.5rem;">Situs ini tidak memuat angka jumlah klien, jumlah proyek, atau rata-rata rating. Angka seperti itu sering dipasang tanpa bisa dibuktikan, dan kami memilih tidak ikut. Kalau Anda ingin menilai, lihat arsip foto di <a href="/portofolio">halaman portofolio</a> dan tanyakan apa pun yang mengganjal lewat WhatsApp.</p>
       <div class="notice reveal" style="margin-top:2rem;">
         <strong>Catatan untuk pemilik situs</strong>
@@ -89,6 +91,7 @@ import PhotoSlot from '../components/PhotoSlot.astro';
     <div class="wrap closer reveal">
       <div>
         <h2 class="display display--sm" id="tutup-h">Mau bicara dulu sebelum memutuskan?</h2>
+        <Ornamen />
         <p class="lede" style="margin-top:1.5rem;">Tanya apa saja, termasuk hal yang Anda takut terdengar sepele. Kebanyakan pertanyaan soal rias memang terdengar sepele sampai hari H tiba.</p>
       </div>
       <div class="btn-row">

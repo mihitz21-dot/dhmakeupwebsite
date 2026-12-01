@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Ornamen from "../components/Ornamen.astro";
 import Plate from '../components/Plate.astro';
 import { getSite, rupiah } from '../data/site';
 const site = await getSite();
@@ -11,7 +12,6 @@ const site = await getSite();
 >
 
   <section class="band band--tight">
-    <span class="ghost-no ghost-no--tr" aria-hidden="true">03</span>
     <div class="wrap">
       <p class="hero__eyebrow reveal">Paket dan harga</p>
       <h1 class="display display--sm reveal" style="max-width:16ch;">Yang membedakan ketiga paket ini adalah berapa lama kami tinggal</h1>
@@ -46,6 +46,7 @@ const site = await getSite();
     <div class="wrap">
       <Plate no="04" label="Tambahan" class="reveal" />
       <h2 class="h2 reveal" style="max-width:20ch;" id="tambah-h">Tambahan, dipesan bersama paket utama</h2>
+      <Ornamen class="reveal" />
       <p class="lede reveal" style="margin:1.25rem 0 2.5rem;">Harga di bawah berlaku kalau dipesan berbarengan dengan salah satu paket di atas, bukan sebagai pesanan terpisah.</p>
 
       <div class="addons reveal">
@@ -61,10 +62,10 @@ const site = await getSite();
   </section>
 
   <section class="band band--ink band--tall" aria-labelledby="faq-h">
-    <span class="ghost-no ghost-no--bl" aria-hidden="true">05</span>
     <div class="wrap wrap--col">
       <Plate no="05" label="Pembayaran" class="reveal" />
       <h2 class="h2 reveal" id="faq-h">Soal pembayaran dan pembatalan</h2>
+      <Ornamen class="reveal" />
       <div class="faq reveal" style="margin-top:3rem;">
         <details>
           <summary>Berapa uang muka untuk mengunci tanggal?</summary>
@@ -94,6 +95,7 @@ const site = await getSite();
     <div class="wrap closer reveal">
       <div>
         <h2 class="display display--sm" id="tutup-h">Sebutkan tanggalnya, kami cek dulu.</h2>
+        <Ornamen />
         <p class="lede" style="margin-top:1.5rem;">Bertanya ketersediaan tidak mengikat apa pun. Uang muka baru dibicarakan setelah Anda yakin.</p>
       </div>
       <div class="btn-row">

@@ -1,0 +1,30 @@
+---
+// Ornamen bunga garis di bawah judul bagian.
+//
+// Murni hiasan: tidak ada teks di dalamnya dan seluruhnya disembunyikan dari
+// pembaca layar, jadi orang yang mendengarkan halaman ini tidak ikut
+// mendengar apa pun soal ornamen.
+//
+// SVG ditulis inline, bukan sebagai berkas gambar, karena warnanya perlu
+// mengikuti panel tempatnya berdiri: emas tipis di atas kertas, emas terang
+// di atas panel gelap. Itu diatur lewat `currentColor` dan satu aturan di
+// tambahan.css, bukan dengan dua berkas gambar berbeda.
+//
+// Tidak ada atribut id di dalam SVG ini, dan itu disengaja. Komponennya
+// dipakai berkali-kali di satu halaman, jadi id apa pun akan langsung
+// menjadi id ganda.
+interface Props { class?: string; }
+const { class: kelas = '' } = Astro.props;
+---
+<span class={('ornamen ' + kelas).trim()} aria-hidden="true">
+  <svg viewBox="0 0 120 24" fill="none" stroke="currentColor" stroke-width="1"
+       stroke-linecap="round" stroke-linejoin="round" focusable="false">
+    <path d="M10 12h35" stroke-opacity="0.75" />
+    <path d="M75 12h35" stroke-opacity="0.75" />
+    <path d="M60 11C57.2 8.4 57.2 4.2 60 2c2.8 2.2 2.8 6.4 0 9Z" />
+    <path d="M60 13c-2.8 2.6-2.8 6.8 0 9 2.8-2.2 2.8-6.4 0-9Z" />
+    <path d="M59 12c-2.6-2.8-6.8-2.8-9 0 2.2 2.8 6.4 2.8 9 0Z" />
+    <path d="M61 12c2.6-2.8 6.8-2.8 9 0-2.2 2.8-6.4 2.8-9 0Z" />
+    <circle cx="60" cy="12" r="0.9" fill="currentColor" stroke="none" />
+  </svg>
+</span>
