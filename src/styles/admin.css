@@ -188,3 +188,10 @@ input[type="password"]:focus { border-color: var(--rose); }
   .adm-foto-baris img, .adm-foto-kosong { max-width: 10rem; }
   .adm-foto-aksi input[type="file"] { flex-basis: 100%; }
 }
+
+/* Menu kategori tidak perlu selebar kartu, sama alasannya dengan kolom isian
+   teks di atas: di layar 1440 ia terukur 988 piksel, dan menu sepanjang itu
+   membuat labelnya terpisah jauh dari tanda panahnya. Jaraknya ke bidang
+   berikutnya disamakan dengan jarak antar bidang isian. */
+.adm-foto-baris .field select { max-width: min(100%, 34rem); }
+.adm-foto-baris .field + .field { margin-top: var(--s-2); }

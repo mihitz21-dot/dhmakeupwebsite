@@ -24,6 +24,16 @@ const site = await getSite();
 // menyunting pengaturannya, tanpa menyentuh berkas ini.
 const foto = await getFoto();
 const heroFoto = foto.get('hero');
+
+// Keterangan di bawah keempat foto arsip diambil dari tabel foto, bukan
+// ditulis di berkas ini, supaya pemilik situs bisa mengubahnya sendiri lewat
+// halaman admin. Kosong berarti foto tampil tanpa tulisan, bukan tulisan
+// kosong yang menyisakan ruang menganga.
+const ket = (slot: string) => foto.get(slot)?.keterangan ?? null;
+const k1 = ket('beranda-01');
+const k2 = ket('beranda-02');
+const k3 = ket('beranda-03');
+const k4 = ket('beranda-04');
 const gambarLd = new URL(
   heroFoto?.berkas ? '/assets/foto/' + heroFoto.berkas : '/assets/og-bawaan.jpg',
   Astro.site,
@@ -199,25 +209,25 @@ const ldJson = JSON.stringify(ld, null, 2).replace(/</g, '\\u003c');
           <div class="shot__frame">
             <PhotoSlot slot="beranda-01" no="01" label="Rias pengantin" />
           </div>
-          <figcaption><span class="shot__txt">Rias pengantin, rasio 4:6</span></figcaption>
+          {k1 && <figcaption><span class="shot__txt">{k1}</span></figcaption>}
         </figure>
         <figure class="shot shot--w4 shot--wide reveal" style="--i:1">
           <div class="shot__frame">
             <PhotoSlot slot="beranda-02" no="02" label="Lamaran" />
           </div>
-          <figcaption><span class="shot__txt">Lamaran, rasio 16:12</span></figcaption>
+          {k2 && <figcaption><span class="shot__txt">{k2}</span></figcaption>}
         </figure>
         <figure class="shot shot--w4 shot--wide shot--drop reveal" style="--i:2">
           <div class="shot__frame">
             <PhotoSlot slot="beranda-03" no="03" label="Natural" />
           </div>
-          <figcaption><span class="shot__txt">Natural, rasio 16:12</span></figcaption>
+          {k3 && <figcaption><span class="shot__txt">{k3}</span></figcaption>}
         </figure>
         <figure class="shot shot--w2 shot--tall reveal" style="--i:3">
           <div class="shot__frame">
             <PhotoSlot slot="beranda-04" no="04" label="Kids makeup" />
           </div>
-          <figcaption><span class="shot__txt">Kids makeup, rasio 4:6</span></figcaption>
+          {k4 && <figcaption><span class="shot__txt">{k4}</span></figcaption>}
         </figure>
       </div>
     </div>

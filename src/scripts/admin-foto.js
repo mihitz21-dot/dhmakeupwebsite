@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabase';
 import {
   terjemah, tulisKabar, pantauBuild, hentikanPantau,
 } from './admin-umum.js';
+import { KATEGORI, kategoriSah } from '../data/foto';
 import { kecilkan } from './kecilkan.js';
 
 // Nama posisi dalam bahasa manusia. Urutannya menentukan urutan tampil.
@@ -9,12 +10,17 @@ import { kecilkan } from './kecilkan.js';
 // kelompok digambar ke wadahnya sendiri, satu per tab, bukan semuanya ke satu
 // wadah. Label tab yang dilihat pemilik situs ditulis di admin.astro.
 const GRUP = [
+  // Nama gaya riasan sengaja TIDAK lagi ditulis di label kelompok beranda dan
+  // portofolio. Keterangan dan kategori sekarang diisi pemilik situs, jadi
+  // label mati seperti "Portofolio 01, Soft glam" akan berbohong begitu ia
+  // mengganti isinya. Yang tinggal di label adalah posisinya di halaman,
+  // satu-satunya hal yang memang tidak berubah.
   ['adm-foto-beranda', [
     ['hero', 'Foto utama'],
-    ['beranda-01', 'Pilihan 01, Rias pengantin'],
-    ['beranda-02', 'Pilihan 02, Lamaran'],
-    ['beranda-03', 'Pilihan 03, Natural'],
-    ['beranda-04', 'Pilihan 04, Kids makeup'],
+    ['beranda-01', 'Pilihan 01'],
+    ['beranda-02', 'Pilihan 02'],
+    ['beranda-03', 'Pilihan 03'],
+    ['beranda-04', 'Pilihan 04'],
   ]],
   ['adm-foto-acara', [
     ['acara-01', 'Wedding'],
@@ -24,15 +30,15 @@ const GRUP = [
     ['acara-05', 'Photoshoot'],
   ]],
   ['adm-foto-portofolio', [
-    ['plat-01', 'Portofolio 01, Soft glam'],
-    ['plat-02', 'Portofolio 02, Soft glam'],
-    ['plat-03', 'Portofolio 03, Natural'],
-    ['plat-04', 'Portofolio 04, Adat'],
-    ['plat-05', 'Portofolio 05, Photoshoot'],
-    ['plat-06', 'Portofolio 06, Natural'],
-    ['plat-07', 'Portofolio 07, Kids makeup'],
-    ['plat-08', 'Portofolio 08, Soft glam'],
-    ['plat-09', 'Portofolio 09, Di balik layar'],
+    ['plat-01', 'Portofolio 01'],
+    ['plat-02', 'Portofolio 02'],
+    ['plat-03', 'Portofolio 03'],
+    ['plat-04', 'Portofolio 04'],
+    ['plat-05', 'Portofolio 05'],
+    ['plat-06', 'Portofolio 06'],
+    ['plat-07', 'Portofolio 07'],
+    ['plat-08', 'Portofolio 08'],
+    ['plat-09', 'Portofolio 09'],
   ]],
   ['adm-foto-tentang', [
     ['perias', 'Foto perias'],
@@ -47,6 +53,68 @@ function buat(tag, kelas, teks) {
   if (kelas) n.className = kelas;
   if (teks !== undefined) n.textContent = teks;
   return n;
+}
+
+// Satu kolom isian teks beserta labelnya. Dipakai tiga kali per baris, jadi
+// ditulis sekali di sini.
+function bidangTeks(id, label, nilai, petunjukId, petunjuk) {
+  const bidang = buat('div', 'field');
+  const lab = buat('label', null, label);
+  lab.setAttribute('for', id);
+  const inp = buat('input');
+  inp.type = 'text'; inp.id = id;
+  inp.value = nilai || '';
+  bidang.appendChild(lab); bidang.appendChild(inp);
+  if (petunjuk) {
+    const p = buat('p', 'field__hint', petunjuk);
+    p.id = petunjukId;
+    inp.setAttribute('aria-describedby', petunjukId);
+    bidang.appendChild(p);
+  }
+  return bidang;
+}
+
+// Kategori dipasang sebagai MENU PILIHAN, bukan isian bebas. Nilainya dibaca
+// src/scripts/site.js sebagai atribut data-look untuk menyaring galeri, dan
+// nama ketujuh yang diketik sendiri tidak akan cocok dengan tombol saringan
+// mana pun, termasuk "Semua". Fotonya hilang dari halaman tanpa pesan apa
+// pun. Menu pilihan membuat kesalahan itu tidak mungkin diketik.
+//
+// Daftar pilihannya diimpor dari src/data/foto.ts, daftar yang sama yang
+// dipakai halaman portofolio, jadi menu ini tidak bisa menyimpang darinya.
+function bidangKategori(slot, nilai) {
+  const id = 'kat-' + slot;
+  const bidang = buat('div', 'field');
+  const lab = buat('label', null, 'Kategori saringan di halaman portofolio');
+  lab.setAttribute('for', id);
+  const pilih = document.createElement('select');
+  pilih.id = id;
+
+  // Nilai yang belum sah tidak ditimpa diam-diam oleh pilihan pertama:
+  // pilihan kosong ditambahkan dan terpilih, supaya pemilik situs melihat
+  // bahwa slot ini memang belum punya kategori dan harus memilih satu.
+  if (!kategoriSah(nilai)) {
+    const kosong = document.createElement('option');
+    kosong.value = '';
+    kosong.textContent = 'Belum dipilih';
+    pilih.appendChild(kosong);
+  }
+  for (const [n, label] of KATEGORI) {
+    const o = document.createElement('option');
+    o.value = n;
+    o.textContent = label;
+    pilih.appendChild(o);
+  }
+  pilih.value = kategoriSah(nilai) ? nilai : '';
+
+  const hint = buat('p', 'field__hint',
+    'Menentukan tombol saringan mana yang memunculkan foto ini. Wajib dipilih: ' +
+    'tanpa kategori, fotonya tidak muncul di halaman portofolio dan situs gagal dibangun.');
+  hint.id = 'kat-hint-' + slot;
+  pilih.setAttribute('aria-describedby', hint.id);
+
+  bidang.appendChild(lab); bidang.appendChild(pilih); bidang.appendChild(hint);
+  return bidang;
 }
 
 function baris(slot, nama, data) {
@@ -66,14 +134,24 @@ function baris(slot, nama, data) {
   const kanan = buat('div');
   kanan.appendChild(buat('p', 'fine', nama));
 
-  const bidang = buat('div', 'field');
-  const lab = buat('label', null, 'Keterangan foto, wajib diisi');
-  lab.setAttribute('for', 'alt-' + slot);
-  const inp = buat('input');
-  inp.type = 'text'; inp.id = 'alt-' + slot;
-  inp.value = data.alt || '';
-  bidang.appendChild(lab); bidang.appendChild(inp);
-  kanan.appendChild(bidang);
+  // Dua tulisan dengan dua pekerjaan berbeda, jadi labelnya menyebut
+  // pekerjaannya, bukan sama-sama "keterangan foto". Teks alt dibacakan
+  // pembaca layar kepada orang yang tidak bisa melihat fotonya dan tidak
+  // pernah terlihat di halaman; keterangan justru terlihat semua orang,
+  // tercetak di bawah foto.
+  kanan.appendChild(bidangTeks(
+    'alt-' + slot, 'Teks alt untuk pembaca layar, wajib diisi', data.alt,
+    'alt-hint-' + slot,
+    'Tidak terlihat di halaman. Dibacakan untuk orang yang tidak bisa melihat foto, jadi gambarkan isinya.',
+  ));
+  kanan.appendChild(bidangTeks(
+    'ket-' + slot, 'Keterangan yang tercetak di bawah foto, boleh dikosongkan', data.keterangan,
+    'ket-hint-' + slot,
+    'Terlihat semua pengunjung. Dikosongkan berarti foto tampil tanpa tulisan.',
+  ));
+  if (slot.startsWith('plat-')) {
+    kanan.appendChild(bidangKategori(slot, data.kategori));
+  }
 
   const aksi = buat('div', 'adm-foto-aksi');
   const berkas = buat('input');
@@ -82,6 +160,15 @@ function baris(slot, nama, data) {
   simpan.type = 'button'; simpan.id = 'unggah-' + slot;
   simpan.addEventListener('click', () => unggah(slot));
   aksi.appendChild(berkas); aksi.appendChild(simpan);
+
+  // Tombol kedua menyimpan tulisannya saja. Tanpa ini, membetulkan satu salah
+  // ketik di keterangan menuntut pemilik situs mengunggah ulang fotonya, dan
+  // itu memaksanya mencari lagi berkas aslinya yang mungkin sudah tidak ada
+  // di ponselnya.
+  const simpanTeks = buat('button', 'btn btn--line', 'Simpan tulisan saja');
+  simpanTeks.type = 'button'; simpanTeks.id = 'tulisan-' + slot;
+  simpanTeks.addEventListener('click', () => simpanTulisan(slot));
+  aksi.appendChild(simpanTeks);
 
   if (data.berkas) {
     const hapus = buat('button', 'btn btn--quiet', 'Hapus');
@@ -121,7 +208,8 @@ export async function muatFoto() {
 
   let data;
   try {
-    const r = await supabase.from('foto').select('slot, berkas, alt, lebar, tinggi');
+    const r = await supabase.from('foto')
+      .select('slot, berkas, alt, lebar, tinggi, keterangan, kategori');
     if (r.error) throw r.error;
     data = r.data;
   } catch (e) {
@@ -156,17 +244,48 @@ function kabar(slot, state, judul, teks) {
   return k;
 }
 
-async function unggah(slot) {
-  const berkas = el('file-' + slot).files[0];
+// Ketiga nilai tulisan dibaca dan diperiksa di satu tempat, supaya tombol
+// Unggah dan tombol Simpan tulisan saja tidak bisa punya aturan yang berbeda.
+// Mengembalikan null kalau ada yang belum sah; kabarnya sudah ditulis.
+function tulisan(slot) {
   const alt = el('alt-' + slot).value.trim();
-  const tombol = el('unggah-' + slot);
-
   if (!alt) {
-    kabar(slot, 'error', 'Keterangan foto wajib diisi',
+    kabar(slot, 'error', 'Teks alt wajib diisi',
       'Pembaca layar membacakannya untuk orang yang tidak bisa melihat foto. Satu kalimat pendek sudah cukup.');
     el('alt-' + slot).focus();
-    return;
+    return null;
   }
+
+  // Keterangan sengaja TIDAK diwajibkan. Perannya dekoratif: foto tanpa
+  // keterangan tetap tampil utuh, hanya tanpa tulisan di bawahnya, dan
+  // halaman memang tidak menggambar baris kosong untuk itu. Teks alt lain
+  // perkara, itu satu-satunya cara orang yang tidak bisa melihat foto tahu
+  // isinya, jadi yang itu tetap wajib.
+  const ket = el('ket-' + slot).value.trim();
+
+  const muatan = { alt, keterangan: ket === '' ? null : ket };
+
+  const pilih = el('kat-' + slot);
+  if (pilih) {
+    if (!kategoriSah(pilih.value)) {
+      kabar(slot, 'error', 'Kategori belum dipilih',
+        'Tanpa kategori, foto ini tidak muncul di tombol saringan mana pun di halaman portofolio, ' +
+        'dan situs akan gagal dibangun. Pilih satu kategori dulu.');
+      pilih.focus();
+      return null;
+    }
+    muatan.kategori = pilih.value;
+  }
+
+  return muatan;
+}
+
+async function unggah(slot) {
+  const berkas = el('file-' + slot).files[0];
+  const tombol = el('unggah-' + slot);
+
+  const teks = tulisan(slot);
+  if (!teks) return;
   if (!berkas) {
     kabar(slot, 'error', 'Belum ada berkas dipilih', 'Pilih satu foto dulu.');
     return;
@@ -196,7 +315,7 @@ async function unggah(slot) {
     const lama = (await supabase.from('foto').select('berkas').eq('slot', slot).single()).data;
 
     const s = await supabase.from('foto')
-      .update({ berkas: nama, alt, lebar: hasil.lebar, tinggi: hasil.tinggi })
+      .update({ ...teks, berkas: nama, lebar: hasil.lebar, tinggi: hasil.tinggi })
       .eq('slot', slot).select('diperbarui').single();
     if (s.error) throw s.error;
 
@@ -224,11 +343,47 @@ async function unggah(slot) {
   }
 }
 
+// Menyimpan tulisan tanpa menyentuh berkas, kolom lebar, maupun tinggi.
+// Dipisah dari unggah() karena inilah bedanya: tidak ada berkas yang
+// diminta, tidak ada berkas lama yang dihapus, dan foto yang sudah tayang
+// tetap di tempatnya.
+async function simpanTulisan(slot) {
+  const teks = tulisan(slot);
+  if (!teks) return;
+
+  const tombol = el('tulisan-' + slot);
+  tombol.disabled = true;
+  kabar(slot, 'empty', 'Menyimpan tulisan', 'Mengirim ke basis data.');
+
+  try {
+    const s = await supabase.from('foto')
+      .update(teks).eq('slot', slot).select('diperbarui').single();
+    if (s.error) throw s.error;
+
+    tombol.disabled = false;
+    const k = kabar(slot, 'ready', 'Tersimpan',
+      'Situs sedang dibangun ulang, sekitar dua menit.');
+    if (s.data && s.data.diperbarui) {
+      pantauBuild(k, s.data.diperbarui);
+    } else {
+      kabar(slot, 'ready', 'Tersimpan, tapi build tidak bisa dipantau',
+        'Perubahan sudah masuk basis data. Periksa situs beberapa menit lagi.');
+    }
+  } catch (e) {
+    tombol.disabled = false;
+    kabar(slot, 'error', 'Gagal menyimpan tulisan', terjemah(e.message || String(e)));
+  }
+}
+
 async function hapusFoto(slot) {
   try {
     const lama = (await supabase.from('foto').select('berkas').eq('slot', slot).single()).data;
+    // Keterangan ikut dikosongkan karena ia menggambarkan foto yang baru saja
+    // dibuang, sama seperti teks alt. Kategori TIDAK ikut dikosongkan, dan itu
+    // disengaja: ia menggambarkan posisinya di saringan portofolio, bukan
+    // fotonya, dan mengosongkannya akan menggagalkan build situs.
     const s = await supabase.from('foto')
-      .update({ berkas: null, alt: null, lebar: null, tinggi: null })
+      .update({ berkas: null, alt: null, lebar: null, tinggi: null, keterangan: null })
       .eq('slot', slot).select('diperbarui').single();
     if (s.error) throw s.error;
     if (lama && lama.berkas) {
