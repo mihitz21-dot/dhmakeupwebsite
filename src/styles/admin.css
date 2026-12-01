@@ -245,14 +245,16 @@ button.adm-nav__btn.is-aktif:hover {
 /* ------------------------------------------------------------ bilah isi
    Baris sesi duduk di puncak isi: siapa yang masuk di kiri, tombol Keluar
    di kanan, dipisahkan garis dari ruang kerjanya. */
+/* Isinya sekarang satu benda saja, blok profil, dan tempatnya di kanan atas.
+   Dulu dua benda yang didorong ke dua ujung oleh space-between: tulisan
+   "Masuk sebagai alamat@email" di kiri dan tombol Keluar di kanan. */
 .adm-bilah {
   display: flex; flex-wrap: wrap; align-items: center;
-  justify-content: space-between; gap: 0.75rem;
+  justify-content: flex-end; gap: 0.75rem;
   margin: 0 0 var(--s-2);
   padding-bottom: var(--s-2);
   border-bottom: 1px solid var(--rule);
 }
-.adm-bilah__sesi { margin: 0; font-size: 0.84rem; color: var(--ink-soft); }
 .adm-nota {
   margin: 0 0 var(--s-4); max-width: 68ch;
   font-size: 0.84rem; color: var(--ink-soft);
@@ -627,3 +629,132 @@ button.adm-nav__btn.is-aktif:hover {
 .adm-terbaru__ket { display: grid; gap: 0.1rem; margin-top: 0.45rem; }
 .adm-terbaru__nama { font-size: 0.8rem; font-weight: 600; color: var(--ink); }
 .adm-terbaru__jam { font-size: 0.75rem; line-height: 1.4; color: var(--ink-soft); }
+
+/* ----------------------------------------------------------- blok profil
+   Foto, nama, jabatan, dan tanda panah di kanan atas; diklik membuka menu
+   dua butir di bawahnya.
+
+   Lingkaran fotonya dipakai dua kali dengan ukuran berbeda: 40 piksel di
+   kanan atas dan 96 piksel sebagai pratinjau di ruang Profil. Ukurannya
+   satu-satunya sumbernya --avatar, jadi gambar dan lingkaran inisialnya
+   tidak bisa berbeda besar.
+
+   Lingkaran inisial BUKAN keadaan darurat, ia keadaan yang berlaku sekarang:
+   belum satu akun pun punya foto. Karena itu ia diberi warna yang memang
+   dipilih, --rose dengan huruf putih, bukan kotak kosong atau ikon orang
+   generik yang sama untuk semua akun. */
+.adm-avatar {
+  --avatar: 40px;
+  flex: none;
+  display: grid; place-items: center;
+  width: var(--avatar); height: var(--avatar);
+  border-radius: 50%;
+  overflow: hidden;
+}
+.adm-avatar[data-inisial] { background: var(--rose); }
+.adm-avatar__img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.adm-avatar__inisial {
+  font-family: "Playfair Display", Georgia, serif;
+  /* Tingginya dipatok ke lebar lingkarannya, jadi dua huruf tetap duduk di
+     tengah pada kedua ukuran tanpa dua angka font-size yang bisa berbeda. */
+  font-size: calc(var(--avatar) * 0.4); line-height: 1;
+  font-weight: 500; color: #fff;
+}
+.adm-avatar--besar { --avatar: 96px; }
+
+.adm-profil { position: relative; min-width: 0; }
+
+/* Tinggi 48 piksel, lebih dari syarat target sentuh 44, dan tetap begitu di
+   semua lebar layar. Lingkaran fotonya sendiri 40 piksel, jadi bantalan
+   tegaknya yang menggenapi. */
+.adm-profil__btn {
+  display: flex; align-items: center; gap: 0.6rem;
+  max-width: 100%; min-height: 48px;
+  padding: 0.25rem 0.5rem 0.25rem 0.3rem;
+  background: transparent; border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  font: inherit; text-align: left; cursor: pointer;
+  transition: background var(--t), border-color var(--t);
+}
+.adm-profil__btn:hover { background: var(--blush-pale); border-color: var(--rule-soft); }
+/* Blok yang menunya sedang terbuka ditandai tetap berlatar, supaya jelas
+   benda mana yang membuka menu itu. */
+.adm-profil__btn[aria-expanded="true"] {
+  background: var(--paper); border-color: var(--rule);
+}
+
+/* Nama dan jabatan wajib boleh menyusut dan dipotong. Alamat email bisa
+   sepanjang apa pun, dan di lebar 390 piksel isi hanya punya 358 piksel; nama
+   yang menolak menyusut akan membuat seluruh halaman bisa digeser mendatar. */
+.adm-profil__teks { display: grid; min-width: 0; }
+.adm-profil__nama, .adm-profil__jabatan {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.adm-profil__nama { font-size: 0.88rem; font-weight: 600; color: var(--ink); }
+/* Jabatan memang lebih kecil dan lebih redup daripada nama, tapi TIDAK
+   dipudarkan sampai gagal AA. --ink-faint (#8A7F7A) hanya 3,89:1 di atas
+   kertas dan lebih buruk lagi di atas kanvas, jadi yang dipakai --ink-soft
+   (#5A514D), yang masih di atas 7:1 pada kedua latar di berkas ini. */
+.adm-profil__jabatan { font-size: 0.75rem; line-height: 1.35; color: var(--ink-soft); }
+.adm-profil__panah { flex: none; width: 16px; height: 16px; color: var(--ink-soft); }
+
+/* Menu dua butir. Ia digantung di tepi KANAN bloknya, bukan kiri: blok profil
+   duduk di ujung kanan isi, dan menu yang digantung di kiri akan menjorok
+   keluar layar di lebar ponsel. */
+.adm-profil__menu {
+  position: absolute; top: calc(100% + 0.35rem); right: 0; z-index: 3;
+  display: grid; gap: 2px;
+  min-width: 11rem; padding: 0.3rem;
+  background: var(--paper);
+  border: 1px solid var(--rule); border-radius: var(--r);
+  box-shadow: 0 1px 2px rgba(35, 28, 26, 0.05), 0 14px 32px rgba(35, 28, 26, 0.12);
+}
+.adm-profil__menu[hidden] { display: none; }
+.adm-profil__butir {
+  display: flex; align-items: center;
+  width: 100%; min-height: 44px;
+  padding: 0.6rem 0.8rem;
+  background: transparent; border: 0; border-radius: var(--r-sm);
+  font: inherit; font-size: 0.88rem; font-weight: 600;
+  color: var(--ink); text-align: left; cursor: pointer;
+  transition: background var(--t), color var(--t);
+}
+.adm-profil__butir:hover { background: var(--blush-pale); color: var(--rose-darker); }
+
+/* --------------------------------------------------------- ruang Profil
+   Bentuknya disamakan dengan formulir Pengaturan: satu kartu kertas, lebar
+   dibatasi karena isinya kolom isian. */
+#adm-profil-isi > .outcome { max-width: 42rem; margin-top: var(--s-2); }
+.adm-profil-form {
+  max-width: 42rem;
+  padding: var(--s-3);
+  background: var(--paper); border: 1px solid var(--rule-soft);
+  border-radius: var(--r-lg);
+  box-shadow: 0 1px 2px rgba(35, 28, 26, 0.04);
+}
+.adm-profil-form .field + .field { margin-top: var(--s-2); }
+.adm-profil-form .btn-row { margin-top: var(--s-3); }
+
+/* Pratinjau dan kendalinya berdampingan, lalu menumpuk di ponsel karena
+   pratinjau 96 piksel plus kolom pilih berkas tidak muat di 358 piksel. */
+.adm-profil-foto {
+  display: flex; flex-wrap: wrap; align-items: start; gap: var(--s-3);
+  margin-bottom: var(--s-3);
+  padding-bottom: var(--s-3);
+  border-bottom: 1px dashed var(--rule-soft);
+}
+.adm-profil-foto__aksi { flex: 1 1 14rem; min-width: 0; display: grid; gap: 0.6rem; }
+.adm-profil-foto__label { font-size: 0.9rem; font-weight: 600; color: var(--ink); }
+/* Alasannya sama dengan kolom pilih berkas di ruang Foto: lebar bawaannya
+   dari peramban sekitar 339 piksel dan ia menolak menyusut, jadi di lebar 390
+   ujungnya tidak bisa dijangkau. Tingginya 44 piksel karena ia kontrol yang
+   harus disentuh. */
+.adm-profil-foto input[type="file"] {
+  font: inherit; font-size: 0.85rem;
+  min-height: 44px; padding: 0.55rem 0.6rem;
+  min-width: 0; max-width: 100%;
+  background: var(--canvas);
+  border: 1px solid var(--rule); border-radius: var(--r-sm);
+}
+.adm-profil-foto .btn { justify-self: start; }
+.adm-profil-foto .field__hint { margin: 0; }

@@ -17,7 +17,14 @@ export function ukuranBaru(lebar, tinggi, maks = MAKS_SISI) {
   };
 }
 
-export async function kecilkan(file) {
+// Batas sisi terpanjang bisa diturunkan per pemakaian lewat argumen kedua.
+// Bawaannya tetap MAKS_SISI (1600), jadi kedua puluh posisi foto situs dan
+// kedua berkas ujinya tidak berubah sama sekali. Yang membutuhkannya adalah
+// foto profil: ia hanya pernah digambar sebagai lingkaran selebar 40 piksel di
+// kanan atas dan 96 piksel di ruang Profil, jadi 1600 piksel berarti
+// mengunggah dan mengunduh ulang sekitar dua puluh kali piksel yang akan
+// benar-benar terlihat.
+export async function kecilkan(file, maks = MAKS_SISI) {
   if (!file || !file.type || !file.type.startsWith('image/')) {
     throw new Error('Berkas ini bukan gambar.');
   }
@@ -31,7 +38,7 @@ export async function kecilkan(file) {
     throw new Error('Gambar tidak bisa dibaca. Coba simpan ulang sebagai JPG lalu unggah lagi.');
   }
 
-  const { lebar, tinggi } = ukuranBaru(bitmap.width, bitmap.height);
+  const { lebar, tinggi } = ukuranBaru(bitmap.width, bitmap.height, maks);
   const kanvas = document.createElement('canvas');
   kanvas.width = lebar;
   kanvas.height = tinggi;

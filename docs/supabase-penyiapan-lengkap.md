@@ -1,6 +1,6 @@
 # Penyiapan Supabase lengkap, dari project kosong sampai situs jalan
 
-Terakhir diperbarui: 2026-12-01
+Terakhir diperbarui: 2026-12-02
 
 Dokumen ini menggantikan `supabase-setup.md` dan `supabase-setup-2b.md` yang
 terpecah per tahap. Isinya semua yang dibutuhkan, berurutan, dari project
@@ -37,7 +37,7 @@ sebabnya tidak jelas. Itu benar-benar terjadi saat penyiapan pertama.
 
 ```sql
 -- ============================================================
--- 1. Fungsi pemicu, dipakai kedua tabel
+-- 1. Fungsi pemicu, dipakai ketiga tabel
 -- ============================================================
 create or replace function set_diperbarui()
 returns trigger language plpgsql as $fn$
@@ -124,6 +124,59 @@ drop trigger if exists foto_diperbarui on foto;
 create trigger foto_diperbarui
   before update on foto
   for each row execute function set_diperbarui();
+
+-- ============================================================
+-- 4. Tabel profil, satu baris per akun yang bisa masuk ke /admin
+-- ============================================================
+-- Nama, jabatan, dan foto yang tampil di kanan atas /admin. Isinya TIDAK
+-- pernah dibaca saat situs dibangun dan tidak pernah tampil di situs publik;
+-- ia hanya dilihat orang yang sudah masuk ke ruang kerja.
+--
+-- Kunci utamanya langsung menunjuk auth.users(id), jadi satu baris memang
+-- milik satu akun, dan akun yang dihapus membawa barisnya ikut terhapus.
+create table if not exists profil (
+  id          uuid primary key references auth.users(id) on delete cascade,
+  nama        text,
+  jabatan     text,
+  foto        text,
+  diperbarui  timestamptz not null default now()
+);
+
+-- Tidak ada grant untuk anon sama sekali, dan itu disengaja. Tabel ini
+-- satu-satunya yang memuat nama orang; pengunjung situs tidak punya urusan
+-- dengan isinya. Kunci publishable yang dipakai tanpa login akan ditolak
+-- dengan 42501 permission denied, bukan menerima senarai kosong.
+grant select, insert, update on public.profil to authenticated;
+
+alter table profil enable row level security;
+
+-- Ketiga kebijakan memakai syarat yang sama, id = auth.uid(). Itu yang
+-- membuat profil milik MASING-MASING akun, bukan dipakai bersama: orang kedua
+-- yang kamu buatkan akun tidak bisa membaca, membuat, apalagi mengubah baris
+-- milik orang pertama. with check pada insert dan update mencegah seseorang
+-- menyisipkan baris atas nama id orang lain.
+drop policy if exists "baca profil sendiri" on profil;
+create policy "baca profil sendiri" on profil
+  for select to authenticated using (id = auth.uid());
+
+drop policy if exists "buat profil sendiri" on profil;
+create policy "buat profil sendiri" on profil
+  for insert to authenticated with check (id = auth.uid());
+
+drop policy if exists "ubah profil sendiri" on profil;
+create policy "ubah profil sendiri" on profil
+  for update to authenticated
+  using (id = auth.uid()) with check (id = auth.uid());
+
+-- Tidak ada kebijakan delete. Baris profil dibuat sendiri oleh halaman admin
+-- saat seseorang menyimpan untuk pertama kali, lalu diperbarui seterusnya;
+-- tidak ada tombol yang menghapusnya, dan akun yang dihapus sudah ditangani
+-- on delete cascade di atas.
+
+drop trigger if exists profil_diperbarui on profil;
+create trigger profil_diperbarui
+  before update on profil
+  for each row execute function set_diperbarui();
 ```
 
 Hasil yang benar: **Success. No rows returned**.
@@ -134,10 +187,19 @@ Hasil yang benar: **Success. No rows returned**.
 itu, suatu hari akan ada dua baris yang saling bertentangan dan tidak ada yang
 tahu mana yang dipakai situs.
 
-Kedua tabel **tidak punya kebijakan insert maupun delete**, jadi keduanya
-ditolak secara bawaan, bahkan setelah login. Barisnya dibuat sekali di sini dan
-tidak pernah ditambah atau dihapus. Dua puluh posisi foto terkunci sampai ada
-tahap yang sengaja membukanya.
+Tabel `pengaturan` dan `foto` **tidak punya kebijakan insert maupun delete**,
+jadi keduanya ditolak secara bawaan, bahkan setelah login. Barisnya dibuat
+sekali di sini dan tidak pernah ditambah atau dihapus. Dua puluh posisi foto
+terkunci sampai ada tahap yang sengaja membukanya.
+
+Tabel `profil` justru harus boleh insert, dan itu bedanya: barisnya **tidak**
+dibuat di blok SQL ini. Satu baris untuk satu akun, dan akunnya belum tentu
+sudah ada saat blok ini dijalankan. Halaman admin membuat barisnya sendiri saat
+seseorang menyimpan profilnya untuk pertama kali, dengan `id` yang diambil dari
+sesinya, dan `with check (id = auth.uid())` memastikan ia hanya bisa membuat
+baris untuk dirinya sendiri. Sebelum itu, kanan atas `/admin` menampilkan
+alamat email akun beserta lingkaran berisi inisial, bukan pesan galat: belum
+adanya baris memang keadaan awal yang wajar.
 
 Nilai `null` berarti belum diisi, dan situs menggambar penanda kosong, bukan
 tautan yang tidak membawa ke mana-mana.
@@ -157,13 +219,62 @@ mengganti nomor WhatsApp di situsmu dengan nomornya sendiri. Kebijakan
 
 ---
 
-## 4. Buat satu akun admin
+## 4. Buat akun admin pertama
 
 **Authentication**, **Users**, **Add user**, **Create new user**.
 
-Isi email dan kata sandi. Ini satu-satunya akun yang bisa masuk ke `/admin`.
-Kata sandinya hanya kamu yang tahu; jangan pernah menuliskannya ke berkas,
-kode, atau percakapan.
+Isi email dan kata sandi. Ini akun pertama yang bisa masuk ke `/admin`. Kata
+sandinya hanya kamu yang tahu; jangan pernah menuliskannya ke berkas, kode,
+atau percakapan.
+
+---
+
+## 4b. Menambah akun untuk orang lain
+
+Kalau kamu ingin orang kepercayaanmu ikut mengelola isi situs, jangan
+menyalakan pendaftaran. Buatkan akunnya sendiri lewat dasbor:
+
+1. **Authentication**
+2. **Users**
+3. **Add user**
+4. **Create new user**
+5. Isi email dan kata sandi awal, lalu **Create user**
+
+Beri tahu dia email dan kata sandi awalnya lewat jalur yang kamu percaya, dan
+minta dia menggantinya. Nama, jabatan, dan fotonya diisi dia sendiri lewat
+**Ubah profil** di blok profil kanan atas `/admin`. Profil itu milik akunnya,
+tidak dipakai bersama, dan tidak bisa disentuh akun lain.
+
+### Pendaftaran publik tetap harus mati
+
+Langkah 3 tidak boleh dibatalkan, berapa pun akun yang kamu tambahkan.
+Menambah akun lewat dasbor **tidak** membutuhkan pendaftaran publik yang
+menyala.
+
+Kalau kamu menyalakannya, siapa pun di internet yang menemukan `/admin` bisa
+mendaftar sendiri dengan email apa pun, saat itu juga menjadi `authenticated`,
+dan setiap kebijakan di dokumen ini yang berbunyi `to authenticated` berlaku
+untuknya juga. Artinya orang asing bisa mengganti nomor WhatsApp di halaman
+kontakmu dengan nomornya sendiri, mengganti foto, atau mengosongkan area
+layanan. Pendaftaran yang menyala membuat seluruh lapisan keamanan di dokumen
+ini tidak berarti apa-apa.
+
+### Akun tambahan punya akses penuh
+
+Belum ada pembedaan peran di proyek ini. Tidak ada akun "hanya bisa melihat",
+tidak ada akun "hanya boleh mengunggah foto". Setiap akun yang bisa masuk bisa:
+
+- mengubah ketujuh kolom di ruang Pengaturan, termasuk nomor WhatsApp dan
+  alamat email yang dipakai calon klien untuk menghubungimu
+- mengunggah, mengganti, dan menghapus kedua puluh foto situs
+- memicu build ulang situs berkali-kali
+
+Satu-satunya yang **tidak** bisa disentuh akun lain adalah profil orang lain,
+karena tabel `profil` mengunci tiap baris ke pemiliknya.
+
+Jadi tambahkan akun hanya untuk orang yang kamu percaya sepenuhnya atas isi
+situs. Mencabutnya: **Authentication**, **Users**, cari barisnya, hapus
+akunnya. Baris profilnya ikut terhapus sendiri.
 
 ---
 
@@ -334,6 +445,11 @@ Dua hal yang hanya bisa kamu buktikan sendiri, karena butuh sesi login:
 1. Buka `/admin`, login, ubah satu nilai, Simpan. Pesannya harus berubah jadi
    "Sudah tayang" dalam satu sampai tiga menit.
 2. Unggah satu foto. Harus muncul di situs setelah build ulang selesai.
+3. Buka **Ubah profil** di blok profil kanan atas, isi nama, lalu Simpan.
+   Kanan atas harus langsung berganti dari alamat email menjadi namamu. Itu
+   yang membuktikan baris `profil` pertama memang bisa dibuat, karena sebelum
+   penyimpanan pertama barisnya belum ada. Profil **tidak** memicu build
+   ulang, jadi jangan menunggu pesan "Sudah tayang" di sini.
 
 ---
 
@@ -375,3 +491,9 @@ Untuk rujukan kalau kamu perlu memeriksanya langsung lewat SQL.
 Nama berkas dibuat otomatis berbentuk `<slot>-<penanda waktu>.jpg`, misalnya
 `plat-07-1764038400000.jpg`. Penanda waktu mencegah peramban menyajikan foto
 lama setelah diganti. Kamu tidak pernah perlu mengetik nama berkas.
+
+Foto profil tinggal di bucket `foto` yang sama, tapi namanya selalu diawali
+`profil-` dan memuat id akun pemiliknya, misalnya
+`profil-8f3c1a2e-....-1764038400000.jpg`. Awalannya memisahkannya dari kedua
+puluh foto situs saat kamu melihat isi bucket, dan id akun di dalamnya yang
+membuat dua orang tidak pernah saling menimpa foto profil.

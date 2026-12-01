@@ -5,6 +5,7 @@ import {
 } from './admin-umum.js';
 import { muatFoto } from './admin-foto.js';
 import { muatDasbor } from './admin-dasbor.js';
+import { muatProfil } from './admin-profil.js';
 
 const el = (id) => document.getElementById(id);
 
@@ -23,7 +24,11 @@ function keadaan(nama) {
 // Website) SENGAJA tidak ada di sini. Butir itu digambar sebagai <span>
 // ber-aria-disabled di admin.astro, bukan sebagai tombol, jadi tidak ada
 // yang bisa diklik dan tidak ada ruang yang bisa dibuka di baliknya.
-const RUANG = ['dashboard', 'foto', 'pengaturan'];
+// Ruang Profil ikut di sini, tapi ia TIDAK punya butir di menu samping:
+// jalan masuknya satu, lewat "Ubah profil" di blok profil kanan atas. Karena
+// itu pilihRuang dan siapkanRuang di bawah memeriksa dulu apakah tombol
+// menunya ada, bukan menganggap setiap ruang pasti punya satu.
+const RUANG = ['dashboard', 'foto', 'pengaturan', 'profil'];
 
 // Hanya satu ruang yang terlihat sekaligus. aria-current menandai yang
 // sedang dibuka untuk pembaca layar; kelas menandainya untuk mata.
@@ -35,16 +40,25 @@ export function pilihRuang(nama) {
   RUANG.forEach((n) => {
     const aktif = n === nama;
     const tombol = el('nav-' + n);
-    tombol.classList.toggle('is-aktif', aktif);
-    if (aktif) tombol.setAttribute('aria-current', 'page');
-    else tombol.removeAttribute('aria-current');
+    if (tombol) {
+      tombol.classList.toggle('is-aktif', aktif);
+      if (aktif) tombol.setAttribute('aria-current', 'page');
+      else tombol.removeAttribute('aria-current');
+    }
     el('ruang-' + n).hidden = !aktif;
   });
+  // Catatan "apa pun yang disimpan di sini membangun ulang situs" berlaku
+  // untuk Foto dan Pengaturan, dan ia memang benar di sana. Di ruang Profil ia
+  // bohong: tabel profil tidak dibaca saat situs dibangun dan tidak punya
+  // webhook, jadi menyimpannya tidak memicu build apa pun. Catatan yang salah
+  // lebih buruk daripada tidak ada catatan.
+  el('adm-nota').hidden = nama === 'profil';
 }
 
 function siapkanRuang() {
   RUANG.forEach((nama) => {
-    el('nav-' + nama).addEventListener('click', () => pilihRuang(nama));
+    const tombol = el('nav-' + nama);
+    if (tombol) tombol.addEventListener('click', () => pilihRuang(nama));
   });
   // Keadaan awal ditegaskan dari JavaScript, bukan dipercayakan ke markup,
   // supaya markup dan logika tidak bisa berbeda diam-diam.
@@ -228,10 +242,15 @@ async function simpan(e) {
 // Satu pintu masuk untuk seluruh isi panel, dipakai sesudah sesi ditemukan
 // maupun sesudah login. Dashboard didahulukan karena itu ruang yang terbuka
 // pertama; dua ruang lain diisi di belakangnya.
-async function muatPanel() {
+async function muatPanel(user) {
+  // Profil didahulukan di antrean asinkron karena blok di kanan atas adalah
+  // satu-satunya bagian panel yang sudah terlihat sebelum ruang mana pun
+  // selesai diisi, dan yang terbaca di sana saat ini cuma "Memuat profil".
+  const profil = muatProfil(user);
   muatDasbor();
   await muatPengaturan();
   await muatFoto();
+  await profil;
 }
 
 async function mulai() {
@@ -245,9 +264,8 @@ async function mulai() {
     const { data, error } = await supabase.auth.getSession();
     if (error) throw error;
     if (data.session) {
-      el('adm-siapa').textContent = data.session.user.email;
       keadaan('panel');
-      await muatPanel();
+      await muatPanel(data.session.user);
       return;
     }
     keadaan('login');
@@ -279,9 +297,8 @@ el('adm-login').addEventListener('submit', async (e) => {
     el('adm-email').focus();
     return;
   }
-  el('adm-siapa').textContent = data.user.email;
   keadaan('panel');
-  await muatPanel();
+  await muatPanel(data.user);
 });
 
 el('adm-keluar').addEventListener('click', async () => {

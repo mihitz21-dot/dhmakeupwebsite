@@ -137,11 +137,47 @@ const KARTU = [
     </aside>
 
     <div class="adm-utama">
+      <!-- Blok profil di kanan atas. Ia menggantikan tulisan "Masuk sebagai
+           alamat@email" beserta tombol Keluar yang dulu berdiri sendiri di
+           sebelahnya.
+
+           Yang ada di markup hanyalah KERANGKANYA: tombol, wadah foto, dua
+           wadah tulisan, dan dua butir menu. Nama, jabatan, dan fotonya
+           diisi src/scripts/admin-profil.js sesudah barisnya diambil, lewat
+           createElement dan textContent. Markup yang sudah memuat contoh
+           nama akan terbaca sebagai nama sungguhan selama sepersekian detik
+           sebelum diganti, dan nilai dari basis data yang dirangkai ke
+           string HTML bisa berubah jadi markup.
+
+           Tombol Keluar tetap ber-id adm-keluar dan tetap dipasangi
+           pendengar yang sama di admin.js; yang berubah cuma tempatnya,
+           sekarang di dalam menu. -->
       <div class="adm-bilah">
-        <p class="adm-bilah__sesi">Masuk sebagai <span id="adm-siapa"></span></p>
-        <button class="btn btn--quiet" type="button" id="adm-keluar">Keluar</button>
+        <div class="adm-profil" id="adm-profil">
+          <button class="adm-profil__btn" type="button" id="adm-profil-btn"
+            aria-haspopup="menu" aria-expanded="false" aria-controls="adm-profil-menu">
+            <span class="adm-avatar" id="adm-profil-foto" aria-hidden="true"></span>
+            <span class="adm-profil__teks">
+              <span class="adm-profil__nama" id="adm-profil-nama">Memuat profil</span>
+              <span class="adm-profil__jabatan" id="adm-profil-jabatan" hidden></span>
+            </span>
+            <!-- Tanda panah kecil: penanda bahwa blok ini bisa diklik dan ada
+                 sesuatu yang terbuka di bawahnya. aria-hidden karena
+                 keadaannya sudah dibacakan lewat aria-expanded di tombolnya. -->
+            <svg class="adm-profil__panah" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+              fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5" /></svg>
+          </button>
+          <div class="adm-profil__menu" id="adm-profil-menu" role="menu"
+            aria-labelledby="adm-profil-btn" hidden>
+            <button class="adm-profil__butir" type="button" role="menuitem"
+              id="adm-profil-ubah">Ubah profil</button>
+            <button class="adm-profil__butir" type="button" role="menuitem"
+              id="adm-keluar">Keluar</button>
+          </div>
+        </div>
       </div>
-      <p class="adm-nota">Apa pun yang disimpan di sini membangun ulang situs,
+      <p class="adm-nota" id="adm-nota">Apa pun yang disimpan di sini membangun ulang situs,
         sekitar dua menit sebelum terlihat pengunjung.</p>
 
       <section class="adm-ruang" id="ruang-dashboard" aria-labelledby="judul-dashboard">
@@ -251,6 +287,22 @@ const KARTU = [
         <h2 class="adm-ruang__judul" id="judul-pengaturan">Pengaturan</h2>
         <p class="adm-ruang__sub">Tujuh kolom yang mengisi halaman kontak dan kaki situs.</p>
         <div id="adm-isi"></div>
+      </section>
+
+      <!-- Ruang Profil. Ia ruang kerja biasa seperti Dashboard, Foto, dan
+           Pengaturan, dan dibuka pemindah ruang yang sama di admin.js.
+
+           Ia SENGAJA tidak punya butir di menu samping. Menu samping sudah
+           memuat tujuh butir, tiga hidup dan empat redup, dan di lebar ponsel
+           ia menciut jadi satu baris yang menggulung ke samping. Mengubah
+           nama sendiri bukan pekerjaan harian; jalan masuknya satu, lewat
+           "Ubah profil" di blok profil kanan atas. -->
+      <section class="adm-ruang" id="ruang-profil" aria-labelledby="judul-profil" hidden>
+        <h2 class="adm-ruang__judul" id="judul-profil">Profil</h2>
+        <p class="adm-ruang__sub">Nama, jabatan, dan foto yang tampil di kanan atas ruang
+          kerja ini. Milik akun yang sedang masuk, dan hanya terlihat di halaman admin:
+          tidak ada satu pun di antaranya yang tampil di situs publik.</p>
+        <div id="adm-profil-isi"></div>
       </section>
     </div>
   </section>
