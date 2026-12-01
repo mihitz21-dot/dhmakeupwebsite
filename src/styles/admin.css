@@ -28,81 +28,169 @@ input[type="password"] {
    di sini supaya kolom sandi ikut memerah seperti kolom lain. */
 input[type="password"]:focus { border-color: var(--rose); }
 
-/* ------------------------------------------------------------------ kop
-   Halaman ini sebelumnya hanya meminjam gaya situs utama, sehingga tampil
-   sebagai satu judul lalu seonggok kolom isian. Kop memberinya pangkal:
-   milik siapa halaman ini, apa namanya, dan apa akibat menekan Simpan. */
-.adm-kop {
-  position: relative;
-  margin-bottom: var(--s-4);
-  padding-bottom: var(--s-3);
-  border-bottom: 1px solid var(--rule);
+/* ------------------------------------------------------------- kerangka
+   /admin adalah aplikasi penuh layar, bukan halaman artikel. Ia TIDAK
+   memakai .wrap (max-width 1220px lalu dipusatkan) maupun .band (bantalan
+   tegak var(--s-5) plus overflow:hidden) dari site.css. Dua kelas itu yang
+   membuat isi admin cuma memakai 1076 dari 1440 piksel dan mulai dari
+   x=182, sehingga menu samping terlihat mengambang di tengah halaman.
+
+   Lebar menu samping satu-satunya sumbernya ada di sini: --rail. Isi
+   didorong sejauh itu dari kiri, jadi kedua angka tidak bisa berbeda. */
+.adm { --rail: 15.5rem; min-height: 100vh; }
+
+/* -------------------------------------------------------------- gerbang
+   Layar sebelum masuk: "memeriksa sesi" dan formulir login. Keduanya satu
+   lembar penuh layar dengan kartu terpusat, tanpa menu samping, karena
+   belum ada sesi yang boleh dilayani.
+
+   display diberikan di sini, jadi atribut hidden yang dipasang
+   src/scripts/admin.js perlu ditegaskan kembali; tanpa baris [hidden] di
+   bawah, grid ini menang atas display:none bawaan peramban. */
+.adm-gerbang {
+  position: fixed; inset: 0; z-index: 2;
+  display: grid; place-items: center;
+  padding: var(--s-3);
+  background: var(--canvas);
+  overflow-y: auto;
 }
-/* Garis emas tipis di atas kop, gestur yang sama dengan tepi panel di situs
-   utama, supaya alat kerja ini masih terasa satu keluarga dengan situsnya. */
-.adm-kop::before {
-  content: ""; position: absolute; left: 0; right: 0; top: calc(-1 * var(--s-3));
-  height: 1px;
-  background: linear-gradient(90deg, var(--gold-soft), transparent 70%);
+.adm-gerbang[hidden] { display: none; }
+.adm-gerbang__memuat {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.2rem; color: var(--ink-soft);
 }
-.adm-kop__merek {
-  margin: 0 0 0.6rem;
+
+/* Kartu login. Lebarnya 400 piksel, di tengah dua arah. Nama merek duduk di
+   atas formulirnya, karena di layar ini belum ada menu samping yang
+   membawanya. Garis emas di tepi atas adalah gestur yang sama dengan tepi
+   panel di situs utama. */
+.adm-login {
+  width: min(100%, 400px);
+  padding: var(--s-3);
+  background: var(--paper);
+  border: 1px solid var(--rule-soft); border-top: 2px solid var(--gold);
+  border-radius: var(--r-lg);
+  box-shadow: 0 1px 2px rgba(35, 28, 26, 0.04), 0 18px 44px rgba(35, 28, 26, 0.07);
+}
+.adm-login__kop { display: grid; gap: 0.35rem; }
+.adm-login__merek {
+  margin: 0;
   font-size: 0.7rem; font-weight: 700; letter-spacing: 0.22em;
   text-transform: uppercase; color: var(--rose);
 }
-/* Judul halaman tidak lagi sebesar judul panel di situs utama. Ini alat
-   kerja, bukan halaman jualan: tingginya dipakai menu dan kartu, bukan satu
-   baris kata. */
-.adm-kop__judul { margin: 0; font-size: clamp(1.7rem, 4vw, 2.4rem); }
-.adm-kop__sub {
-  margin: var(--s-2) 0 0; max-width: 52ch;
-  font-size: 0.92rem; color: var(--ink-soft);
+.adm-login__judul { margin: 0; font-size: 1.55rem; }
+
+/* --------------------------------------------------------- menu samping
+   Di bawah 60rem: dua baris di atas isi. Baris pertama merek dan tautan ke
+   situs, baris kedua daftar menu yang menggulung sendiri ke samping. Ia
+   tidak pernah memakan lebar layar ponsel, dan tidak pernah menutupi isi. */
+.adm-rail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "kop tautan" "nav nav";
+  align-items: center;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
 }
+.adm-rail__kop { grid-area: kop; padding: var(--s-2) 0 var(--s-2) var(--s-2); }
+.adm-rail__nav { grid-area: nav; min-width: 0; }
+.adm-rail__kaki { grid-area: tautan; padding-right: var(--s-1); }
 
-.adm-login { max-width: 24rem; margin-top: var(--s-4); }
-.adm-panel { margin-top: var(--s-4); }
+.adm-rail__merek {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.15rem; line-height: 1.2; color: var(--ink);
+}
+.adm-rail__sub {
+  margin: 0.2rem 0 0;
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--rose);
+}
+/* Tautan ke situs publik. Tinggi 44 piksel karena ia kendali yang disentuh,
+   bukan sekadar teks. */
+.adm-rail__tautan {
+  display: inline-flex; align-items: center;
+  min-height: 44px; padding: 0 0.75rem;
+  border-radius: var(--r);
+  font-size: 0.84rem; font-weight: 600; color: var(--rose);
+  text-decoration: none;
+}
+.adm-rail__tautan:hover { background: var(--blush-pale); color: var(--rose-darker); }
 
-/* ------------------------------------------------------------- kerangka
-   Menu di kiri, isi di kanan. Di bawah 60rem keduanya ditumpuk dan menunya
-   jadi satu baris di atas isi, supaya ia tidak memakan lebar layar ponsel. */
-/* Kolomnya ditulis minmax(0, 1fr), bukan dibiarkan `auto`. Track `auto`
-   boleh tumbuh sampai selebar isi terlebarnya, dan isi terlebar di sini
-   adalah kartu foto: di lebar 390 piksel track-nya terukur 1275 piksel dan
-   kartu foto meluber sampai x=1295. Luberannya TIDAK terlihat, karena .band
-   punya overflow:hidden sehingga ia terpotong diam-diam dan scrollWidth
-   tetap 390. Yang hilang justru kolom isian dan tombol unggahnya. */
-.adm-shell { display: grid; grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-3); align-items: start; }
-.adm-utama { min-width: 0; }
-
+/* Di 60rem ke atas menu samping menempel ke tepi kiri layar: left:0,
+   setinggi layar penuh, dan tetap di tempat saat isi digulung. Tautan ke
+   situs didorong ke dasar oleh margin-top:auto. */
 @media (min-width: 60rem) {
-  .adm-shell { grid-template-columns: 15.5rem minmax(0, 1fr); gap: var(--s-4); }
-  /* Menu ikut turun bersama halaman supaya pemilik situs tidak perlu
-     menggulung balik ke atas hanya untuk pindah bagian. */
-  .adm-rail { position: sticky; top: var(--s-2); }
+  .adm-rail {
+    position: fixed; top: 0; left: 0; bottom: 0; width: var(--rail);
+    display: flex; flex-direction: column;
+    /* align-items wajib dikembalikan ke stretch. Aturan ponsel di atas
+       memakai center untuk mendudukkan merek dan tautan sebaris, dan center
+       pada flex kolom berarti tiap bagian hanya selebar isinya lalu
+       dipusatkan. Butir menu terpanjang ("Halaman Website" beserta lencana
+       "segera") lebih lebar daripada menu sampingnya, jadi daftar menu
+       terukur 250 piksel dan mulai dari x=-1: ikonnya terpotong tepi kiri
+       layar. */
+    align-items: stretch;
+    border-bottom: 0; border-right: 1px solid var(--rule);
+    overflow-y: auto;
+  }
+  .adm-rail__kop {
+    padding: var(--s-3) var(--s-2) var(--s-2);
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .adm-rail__nav { flex: 1 1 auto; padding: var(--s-2) 6px; }
+  .adm-rail__kaki {
+    margin-top: auto;
+    padding: var(--s-1) var(--s-1) var(--s-2);
+    border-top: 1px solid var(--rule-soft);
+  }
+  .adm-rail__merek { font-size: 1.3rem; }
 }
 
-/* --------------------------------------------------------- menu samping */
+/* ------------------------------------------------------------------ isi
+   Isi memenuhi sisa lebar layar sampai tepi kanan. Di 60rem ke atas ia
+   didorong sejauh --rail dari kiri, jadi titik awalnya sama dengan lebar
+   menu samping, dan tepi kanannya sama dengan tepi layar. Yang menyisakan
+   ruang di dalam hanyalah padding, bukan max-width. */
+.adm-utama { min-width: 0; padding: var(--s-3) var(--s-2) var(--s-5); }
+@media (min-width: 60rem) {
+  .adm-utama { margin-left: var(--rail); padding: var(--s-3) var(--s-4) var(--s-5); }
+}
+
+/* Daftar menu. Di ponsel satu baris yang menggulung ke samping; di layar
+   lebar satu kolom penuh lebar menu samping. Ia TIDAK lagi berkotak sendiri
+   dengan bayangan: kotak itulah yang membuatnya terbaca sebagai kepingan
+   melayang, bukan tepi aplikasi. Yang membatasinya sekarang garis kanan
+   .adm-rail. */
 .adm-nav {
   display: flex; gap: var(--s-1);
+  margin: 0; list-style: none;
   /* Di ponsel menunya menggulung sendiri ke samping. Halaman di belakangnya
      tidak pernah ikut bisa digeser, dan scroll-padding menyisakan ruang
      supaya cincin fokus butir pertama dan terakhir tidak terpotong tepi. */
   overflow-x: auto; scroll-padding-inline: 4px;
-  padding: 4px 4px 6px;
+  padding: 4px var(--s-2) 6px;
   -webkit-overflow-scrolling: touch;
 }
 .adm-nav__li { flex: 0 0 auto; }
 
 @media (min-width: 60rem) {
-  .adm-nav {
-    display: grid; gap: 2px; overflow: visible;
-    padding: var(--s-1);
-    background: var(--paper);
-    border: 1px solid var(--rule-soft); border-radius: var(--r-lg);
-    box-shadow: 0 1px 2px rgba(35, 28, 26, 0.04), 0 10px 26px rgba(35, 28, 26, 0.05);
-  }
+  /* Kolomnya ditulis minmax(0, 1fr), bukan dibiarkan auto. Track `auto`
+     tidak mau menyusut di bawah max-content isinya: butir "Layanan & Paket"
+     beserta lencananya terukur 250 piksel, jadi seluruh butir menu melebar
+     ke 250 di dalam daftar yang cuma 235 piksel, dan menu samping jadi bisa
+     digeser mendatar sendiri (scrollWidth 256 melawan clientWidth 247). */
+  .adm-nav { display: grid; grid-template-columns: minmax(0, 1fr);
+    gap: 2px; overflow: visible; padding: 0; }
   .adm-nav__li { flex: initial; }
+  /* Di menu samping labelnya boleh turun ke baris kedua. Di ponsel ia wajib
+     satu baris karena barisnya menggulung ke samping, tapi di sini lebar
+     menu samping yang tetap dan label terpanjang tidak selalu muat, dan
+     label yang meluber keluar menu samping lebih buruk daripada label dua
+     baris. */
+  .adm-nav__btn { white-space: normal; }
 }
 
 .adm-nav__btn {
@@ -115,7 +203,7 @@ input[type="password"]:focus { border-color: var(--rose); }
   transition: background var(--t), color var(--t);
 }
 .adm-nav__ikon { width: 20px; height: 20px; flex: none; color: var(--ink-faint); }
-.adm-nav__teks { flex: 1 1 auto; }
+.adm-nav__teks { flex: 1 1 auto; min-width: 0; }
 
 button.adm-nav__btn:hover { background: var(--blush-pale); color: var(--ink); }
 button.adm-nav__btn:hover .adm-nav__ikon { color: var(--rose); }
@@ -154,14 +242,20 @@ button.adm-nav__btn.is-aktif:hover {
   text-transform: lowercase;
 }
 
-/* Baris sesi dijadikan satu kepingan utuh supaya tombol Keluar tidak lagi
-   mengambang di tengah kalimat. */
-.adm-sesi {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;
-  margin: 0 0 var(--s-3);
-  padding: 0.5rem 0.9rem;
-  background: var(--paper); border: 1px solid var(--rule-soft);
-  border-radius: var(--r);
+/* ------------------------------------------------------------ bilah isi
+   Baris sesi duduk di puncak isi: siapa yang masuk di kiri, tombol Keluar
+   di kanan, dipisahkan garis dari ruang kerjanya. */
+.adm-bilah {
+  display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 0.75rem;
+  margin: 0 0 var(--s-2);
+  padding-bottom: var(--s-2);
+  border-bottom: 1px solid var(--rule);
+}
+.adm-bilah__sesi { margin: 0; font-size: 0.84rem; color: var(--ink-soft); }
+.adm-nota {
+  margin: 0 0 var(--s-4); max-width: 68ch;
+  font-size: 0.84rem; color: var(--ink-soft);
 }
 
 /* ---------------------------------------------------------------- ruang */
@@ -174,13 +268,19 @@ button.adm-nav__btn.is-aktif:hover {
 /* ------------------------------------------------------- kartu dashboard
    Empat angka, masing-masing di kartunya sendiri. Tidak ada kartu yang
    menampilkan angka saat angkanya belum datang: data-state menentukan
-   wajahnya, dan "memuat" serta "galat" punya wajahnya sendiri. */
-/* Dua kolom, bukan empat. Dua dari keempat kartu berisi kalimat, bukan
-   angka pendek ("Semua perubahan sudah tayang", tanggal build lengkap), dan
-   di empat kolom kalimat itu terpotong jadi lima baris sempit. */
+   wajahnya, dan "memuat" serta "galat" punya wajahnya sendiri.
+
+   Gridnya memenuhi lebar isi: satu kolom di ponsel, dua di layar sedang,
+   empat di layar lebar. Ambang empat kolom dipasang di 78rem, bukan di
+   60rem, karena dua dari keempat kartu berisi kalimat, bukan angka pendek,
+   dan di bawah 78rem kolomnya terlalu sempit untuk kalimat itu. Di 1440
+   keempatnya sebaris. */
 .adm-kartu-set { display: grid; gap: var(--s-2); }
 @media (min-width: 34rem) {
-  .adm-kartu-set { grid-template-columns: 1fr 1fr; }
+  .adm-kartu-set { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 78rem) {
+  .adm-kartu-set { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .adm-kartu {
   min-width: 0;
@@ -266,12 +366,27 @@ button.adm-nav__btn.is-aktif:hover {
    perbandingannya masih 4:5 yang sama. */
 .adm-panel { --pratinjau: clamp(104px, 24vw, 168px); }
 
+/* Wadah kartu foto. Satu kolom sampai 78rem, lalu dua kolom.
+   Alasan dua kolom, bukan satu: satu kartu foto butuh sekitar 540 piksel
+   untuk pratinjau 168 piksel ditambah kolom isiannya. Di isi selebar 1112
+   piksel, satu kolom berarti isian keterangan yang sudah dibatasi 34rem
+   duduk di sebelah pita kosong 400 piksel di kanan, dua puluh kali. Dua
+   kolom memakai lebar itu untuk menampilkan dua posisi foto sekaligus,
+   jadi pemilik situs melihat lebih banyak pekerjaannya tanpa menggulung,
+   dan tidak ada kartu yang lebih lebar daripada isinya. Tiga kolom tidak
+   dipakai karena pratinjaunya akan menyusut lagi di bawah 140 piksel. */
+.adm-foto-set { display: grid; gap: var(--s-3); align-items: start; }
+@media (min-width: 78rem) {
+  .adm-foto-set { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 /* Tiap posisi foto berdiri sebagai satu kartu, bukan baris yang hanya
    dipisah garis. Satu kartu satu pekerjaan: lihat fotonya, perbaiki
-   keterangannya, ganti atau hapus. */
+   keterangannya, ganti atau hapus. Jarak antar kartu datang dari gap
+   .adm-foto-set, bukan dari margin, supaya dua kolom tetap rapat. */
 .adm-foto-baris { display: grid; grid-template-columns: var(--pratinjau) 1fr;
   gap: var(--s-3); align-items: start;
-  padding: var(--s-3); margin-bottom: var(--s-3);
+  padding: var(--s-3);
   background: var(--paper); border: 1px solid var(--rule-soft);
   border-radius: var(--r-lg);
   box-shadow: 0 1px 2px rgba(35, 28, 26, 0.04); }
@@ -290,8 +405,8 @@ button.adm-nav__btn.is-aktif:hover {
   font-family: "Playfair Display", Georgia, serif;
   font-size: 1.05rem; color: var(--ink); }
 
-/* Isian keterangan tidak perlu selebar kartu. Di layar 1440 ia terukur 988
-   piksel, dan baris teks sepanjang itu susah dibaca ulang. */
+/* Isian keterangan tidak perlu selebar kartu. Baris teks yang panjangnya
+   ratusan piksel susah dibaca ulang. */
 .adm-foto-baris .field input[type="text"] { max-width: min(100%, 34rem); }
 
 .adm-foto-aksi { display: flex; flex-wrap: wrap; gap: var(--s-2);
@@ -307,28 +422,28 @@ button.adm-nav__btn.is-aktif:hover {
 
 /* Kolom kanan baris foto wajib boleh menyusut. Item grid bawaannya punya
    min-width auto, sehingga isi terlebar di dalamnya (kolom isian keterangan)
-   memaksa kolomnya melebar melewati layar. Di lebar 390 piksel ujung kolom
-   isian terukur sampai x=447 dan terpotong diam-diam oleh overflow hidden
-   milik .band, jadi pemilik situs tidak bisa melihat apa yang dia ketik. */
+   memaksa kolomnya melebar melewati layar. Ini sudah pernah terjadi: di
+   lebar 390 piksel ujung kolom isian terukur sampai x=447, dan dulu
+   terpotong diam-diam oleh overflow:hidden milik .band. Halaman ini tidak
+   lagi memakai .band, jadi luberan yang sama sekarang akan terlihat sebagai
+   geseran mendatar; dua baris di bawah ini yang mencegahnya. */
 .adm-foto-baris > div { min-width: 0; }
 .adm-foto-baris input[type="text"] { max-width: 100%; }
 
 /* Kolom pilih berkas punya lebar bawaan besar dari peramban, terukur 339
    piksel, dan sebagai item flex ia menolak menyusut. Di lebar 390 ujungnya
-   sampai x=447 dan terpotong diam-diam, sehingga tombol pilih berkas tidak
-   bisa dijangkau di ponsel. Itu kontrol yang justru harus disentuh untuk
-   memilih foto.
-
-   Di layar lebar ia juga tidak perlu memanjang sampai 1000 piksel hanya
-   untuk memuat tulisan "No file chosen", jadi tumbuhnya dimatikan. */
+   sampai x=447 dan tidak bisa dijangkau, padahal itu kontrol yang justru
+   harus disentuh untuk memilih foto. Di layar lebar ia juga tidak perlu
+   memanjang hanya untuk memuat tulisan "No file chosen", jadi tumbuhnya
+   dimatikan. */
 .adm-foto-aksi { min-width: 0; }
 .adm-foto-aksi input[type="file"] {
   min-width: 0; max-width: 100%; flex: 0 1 22rem; }
 
 /* Menu kategori tidak perlu selebar kartu, sama alasannya dengan kolom isian
-   teks di atas: di layar 1440 ia terukur 988 piksel, dan menu sepanjang itu
-   membuat labelnya terpisah jauh dari tanda panahnya. Jaraknya ke bidang
-   berikutnya disamakan dengan jarak antar bidang isian. */
+   teks di atas: menu yang panjang membuat labelnya terpisah jauh dari tanda
+   panahnya. Jaraknya ke bidang berikutnya disamakan dengan jarak antar
+   bidang isian. */
 .adm-foto-baris .field select { max-width: min(100%, 34rem); }
 .adm-foto-baris .field + .field { margin-top: var(--s-2); }
 
@@ -339,8 +454,14 @@ button.adm-nav__btn.is-aktif:hover {
   border-top: 1px solid var(--rule); padding: var(--s-2) 0; margin-top: var(--s-3); }
 
 /* Panel pengaturan diberi bentuk yang sama dengan kartu foto, supaya kedua
-   ruang terasa dari alat yang sama. */
+   ruang terasa dari alat yang sama. Lebarnya dibatasi karena isinya kolom
+   isian: tujuh kolom yang direntangkan sampai 1100 piksel tidak membuatnya
+   lebih mudah diisi, hanya lebih jauh dari labelnya. */
+/* Kotak hasil simpan ikut dibatasi selebar formulirnya, supaya keduanya
+   berakhir di garis yang sama. */
+#adm-isi > .outcome { max-width: 62rem; }
 #adm-isi .form {
+  max-width: 62rem;
   padding: var(--s-3);
   background: var(--paper); border: 1px solid var(--rule-soft);
   border-radius: var(--r-lg);
