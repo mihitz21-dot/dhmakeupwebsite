@@ -1,5 +1,13 @@
 # Menyiapkan Supabase untuk Tahap 2a
 
+> **Dokumen ini sudah digantikan.** Petunjuk penyiapan yang lengkap dan
+> berurutan, mencakup kedua tahap sekaligus, ada di
+> [supabase-penyiapan-lengkap.md](supabase-penyiapan-lengkap.md).
+>
+> Berkas ini ditinggalkan apa adanya karena dirujuk spec dan rencana
+> implementasi sebagai catatan sejarah. Jangan dipakai untuk menyiapkan
+> project baru.
+
 Ikuti berurutan. Seluruhnya lewat dashboard supabase.com dan vercel.com,
 tidak ada yang perlu dikerjakan dari terminal.
 

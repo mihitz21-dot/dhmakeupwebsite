@@ -127,3 +127,12 @@ cepat membuahkan hasil.
 **Memakai kunci rahasia Supabase.** Seluruh rancangan sengaja tidak
 memerlukannya. Keamanannya bersandar pada aturan akses baris, yang sudah diukur
 bekerja, bukan pada menyembunyikan kunci.
+
+---
+
+## Rujukan
+
+- [supabase-penyiapan-lengkap.md](supabase-penyiapan-lengkap.md) berisi seluruh
+  penyiapan Supabase dari project kosong sampai situs jalan, termasuk apa yang
+  harus dilakukan kalau project tertidur. Seluruh SQL di dalamnya aman
+  dijalankan berulang kali.
