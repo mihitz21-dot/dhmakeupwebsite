@@ -224,7 +224,7 @@ function gambarRuang() {
   const labBerkas = buat('label', 'adm-profil-foto__label', 'Ganti foto profil');
   labBerkas.setAttribute('for', 'adm-profil-berkas');
   const berkas = buat('input');
-  berkas.type = 'file'; berkas.accept = 'image/*'; berkas.id = 'adm-profil-berkas';
+  berkas.type = 'file'; berkas.accept = 'image/*,.heic,.heif'; berkas.id = 'adm-profil-berkas';
   const petunjuk = buat('p', 'field__hint',
     'Foto dikecilkan di peramban ke sisi ' + MAKS_SISI_PROFIL +
     ' piksel sebelum dikirim, jadi foto langsung dari kamera ponsel tidak masalah.');

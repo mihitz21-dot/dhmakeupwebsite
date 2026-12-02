@@ -37,9 +37,13 @@ Unggah beruntun saja, build-nya mengantre dan yang terakhir membawa semuanya.
 menyimpan tulisan. "Simpan tulisan saja" tidak menyentuh foto sama sekali.
 Salah pilih tidak memberi pesan galat, karena keduanya memang berhasil.
 
-Foto iPhone berformat HEIC akan ditolak dengan pesan "Gambar tidak bisa
-dibaca" kecuali diunggah lewat Safari. Simpan ulang sebagai JPG lebih dulu,
-atau minta konversi HEIC otomatis ditambahkan.
+Foto iPhone berformat HEIC diubah sendiri ke JPG di peramban, jadi bisa
+diunggah apa adanya. Pengubahnya baru diunduh kalau memang ada berkas HEIC,
+jadi unggahan JPG biasa tidak ikut menanggung biayanya.
+
+Satu hal yang belum terukur: apakah arah putar foto HEIC tetap benar sesudah
+diubah. Itu baru bisa dibuktikan dengan satu foto HEIC sungguhan dari
+iPhone-mu. Kalau hasilnya miring, kabari.
 
 ---
 

@@ -24,8 +24,51 @@ export function ukuranBaru(lebar, tinggi, maks = MAKS_SISI) {
 // kanan atas dan 96 piksel di ruang Profil, jadi 1600 piksel berarti
 // mengunggah dan mengunduh ulang sekitar dua puluh kali piksel yang akan
 // benar-benar terlihat.
+// HEIC adalah format bawaan kamera iPhone. Hanya Safari yang bisa
+// mendekodenya; Chrome dan Firefox, baik di Windows maupun Android, tidak
+// bisa, dan createImageBitmap melemparkannya sebagai "tidak bisa dibaca".
+//
+// Pendeteksiannya TIDAK boleh bersandar pada file.type saja. Windows dan
+// sebagian Android mengirim type KOSONG untuk berkas .heic, karena sistemnya
+// sendiri tidak mengenal format itu, jadi justru di tempat yang paling
+// membutuhkan pengubahan inilah type-nya paling sering hilang. Nama berkas
+// adalah petunjuk terakhir.
+const HEIC_NAMA = /\.(heic|heif)$/i;
+
+export function perluHeic(file) {
+  if (!file) return false;
+  const jenis = (file.type || '').toLowerCase();
+  if (jenis === 'image/heic' || jenis === 'image/heif') return true;
+  // Nama hanya dipakai kalau type-nya kosong. Berkas ber-type 'image/jpeg'
+  // yang kebetulan bernama 'foto.heic.jpg' bukan HEIC, dan mengubahnya
+  // hanya akan gagal.
+  return jenis === '' && HEIC_NAMA.test(file.name || '');
+}
+
 export async function kecilkan(file, maks = MAKS_SISI) {
-  if (!file || !file.type || !file.type.startsWith('image/')) {
+  if (!file) {
+    throw new Error('Berkas ini bukan gambar.');
+  }
+
+  // Pustaka pengubah HEIC berukuran 1,3 MB dan sengaja diimpor di dalam sini,
+  // bukan di atas berkas. Impor di atas berarti setiap pembukaan halaman
+  // admin mengunduh 1,3 MB itu walau fotonya JPG biasa, atau walau pemiliknya
+  // cuma mengganti nomor WhatsApp.
+  let sumber = file;
+  if (perluHeic(file)) {
+    try {
+      const { default: heic2any } = await import('heic2any');
+      const keluar = await heic2any({
+        blob: file, toType: 'image/jpeg', quality: 0.92,
+      });
+      // Berkas HEIC bisa memuat beberapa gambar sekaligus, misalnya dari mode
+      // beruntun, dan pustakanya mengembalikan larik untuk kasus itu.
+      sumber = Array.isArray(keluar) ? keluar[0] : keluar;
+    } catch {
+      throw new Error('Foto HEIC ini gagal diubah ke JPG di peramban. ' +
+        'Simpan ulang sebagai JPG lewat aplikasi Foto, lalu unggah lagi.');
+    }
+  } else if (!file.type || !file.type.startsWith('image/')) {
     throw new Error('Berkas ini bukan gambar.');
   }
 
@@ -33,7 +76,7 @@ export async function kecilkan(file, maks = MAKS_SISI) {
   try {
     // createImageBitmap menghormati metadata arah putar dari ponsel, sehingga
     // foto tidak tiba-tiba miring setelah diunggah.
-    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    bitmap = await createImageBitmap(sumber, { imageOrientation: 'from-image' });
   } catch {
     throw new Error('Gambar tidak bisa dibaca. Coba simpan ulang sebagai JPG lalu unggah lagi.');
   }

@@ -162,7 +162,7 @@ function baris(slot, nama, data) {
 
   const aksi = buat('div', 'adm-foto-aksi');
   const berkas = buat('input');
-  berkas.type = 'file'; berkas.accept = 'image/*'; berkas.id = 'file-' + slot;
+  berkas.type = 'file'; berkas.accept = 'image/*,.heic,.heif'; berkas.id = 'file-' + slot;
   const simpan = buat('button', 'btn btn--primary', 'Unggah');
   simpan.type = 'button'; simpan.id = 'unggah-' + slot;
   simpan.addEventListener('click', () => unggah(slot));

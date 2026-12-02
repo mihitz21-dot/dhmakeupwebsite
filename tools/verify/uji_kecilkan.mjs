@@ -31,5 +31,37 @@ cek('sisi pendek tidak jadi nol', ukuranBaru(8000, 10, 1600), { lebar: 1600, tin
 cek('ekstrem: sisi pendek tetap minimal 1', ukuranBaru(16000, 1, 1600), { lebar: 1600, tinggi: 1 });
 cek('batas bawaan 1600 dipakai', ukuranBaru(4000, 3000), { lebar: 1600, tinggi: 1200 });
 
+
+// perluHeic() memutuskan apakah sebuah berkas perlu diubah lebih dulu. Ia
+// pure, jadi bisa diuji di Node; pengubahannya sendiri butuh peramban.
+// Yang paling penting di sini: berkas .heic ber-type KOSONG harus terdeteksi,
+// karena justru begitulah Windows mengirimkannya, dan di sanalah pengubahan
+// paling dibutuhkan.
+const mH = src.match(/const HEIC_NAMA = [^;]+;/);
+if (!mH) { console.log('GAGAL: HEIC_NAMA tidak ditemukan'); process.exit(1); }
+const mP = src.match(/export function perluHeic\([\s\S]*?\n\}/);
+if (!mP) { console.log('GAGAL: fungsi perluHeic tidak ditemukan'); process.exit(1); }
+const perluHeic = new Function(
+  (mH[0] + '\n' + mP[0]).replace(/export /g, '') + '; return perluHeic;')();
+
+const berkas = (type, name) => ({ type, name });
+
+console.log('');
+console.log('perluHeic():');
+cek('type image/heic', perluHeic(berkas('image/heic', 'a.heic')), true);
+cek('type image/heif', perluHeic(berkas('image/heif', 'a.heif')), true);
+cek('type HURUF BESAR dikecilkan dulu', perluHeic(berkas('IMAGE/HEIC', 'a.jpg')), true);
+cek('akhiran HURUF BESAR dikenali regex', perluHeic(berkas('', 'a.HEIC')), true);
+cek('type kosong + nama .heic (Windows)', perluHeic(berkas('', 'IMG_0001.HEIC')), true);
+cek('type kosong + nama .heif', perluHeic(berkas('', 'IMG_0002.heif')), true);
+cek('jpeg biasa tidak diubah', perluHeic(berkas('image/jpeg', 'a.jpg')), false);
+cek('png tidak diubah', perluHeic(berkas('image/png', 'a.png')), false);
+cek('jpeg bernama menipu tidak diubah',
+    perluHeic(berkas('image/jpeg', 'foto.heic.jpg')), false);
+cek('type kosong + nama bukan heic', perluHeic(berkas('', 'a.txt')), false);
+cek('heic di tengah nama bukan akhiran', perluHeic(berkas('', 'heic-foto.jpg')), false);
+cek('tanpa berkas', perluHeic(null), false);
+cek('nama hilang tidak melempar', perluHeic({ type: '' }), false);
+
 console.log(gagal === 0 ? 'SEMUA LULUS' : `${gagal} GAGAL`);
 process.exit(gagal === 0 ? 0 : 1);
