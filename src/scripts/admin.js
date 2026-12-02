@@ -288,21 +288,56 @@ el('adm-login').addEventListener('submit', async (e) => {
   tombol.disabled = true;
   tombol.textContent = 'Masuk...';
 
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: el('adm-email').value.trim(),
-    password: el('adm-sandi').value,
-  });
+  // Dua jalur di bawah ini bisa MELEMPAR, bukan sekadar mengembalikan galat,
+  // dan keduanya meninggalkan halaman dalam keadaan yang tidak bisa dipulihkan
+  // pemakainya sendiri:
+  //
+  //   signInWithPassword melempar -> tombol tinggal selamanya disabled
+  //     bertuliskan "Masuk...", dan satu-satunya jalan keluar memuat ulang
+  //     halaman. Jalur ini mungkin tidak pernah tercapai karena auth-js
+  //     mengubah kegagalan jaringan menjadi galat yang dikembalikan, tapi
+  //     "mungkin tidak pernah" bukan alasan membiarkannya.
+  //
+  //   muatPanel melempar -> panel sudah terlanjur ditampilkan sebelum isinya
+  //     dimuat, jadi pemiliknya melihat ruang kosong tanpa penjelasan. Ini
+  //     JAUH lebih mudah terjadi: muatPanel membaca empat tabel sekaligus, dan
+  //     project Supabase tier gratis memang dijeda setelah tujuh hari sepi.
+  let data;
+  try {
+    const r = await supabase.auth.signInWithPassword({
+      email: el('adm-email').value.trim(),
+      password: el('adm-sandi').value,
+    });
+    if (r.error) {
+      tombol.disabled = false;
+      tombol.textContent = 'Masuk';
+      galat.textContent = 'Gagal masuk. ' + terjemah(r.error.message);
+      el('adm-email').focus();
+      return;
+    }
+    data = r.data;
+  } catch (err) {
+    tombol.disabled = false;
+    tombol.textContent = 'Masuk';
+    galat.textContent = 'Gagal masuk. ' + terjemah(err.message || String(err));
+    el('adm-email').focus();
+    return;
+  }
 
   tombol.disabled = false;
   tombol.textContent = 'Masuk';
 
-  if (error) {
-    galat.textContent = 'Gagal masuk. ' + terjemah(error.message);
-    el('adm-email').focus();
-    return;
+  try {
+    keadaan('panel');
+    await muatPanel(data.user);
+  } catch (err) {
+    // Sesinya sendiri SAH; yang gagal cuma memuat isinya. Jadi jangan
+    // melemparkan pemiliknya kembali ke layar login seolah sandinya salah.
+    keadaan('login');
+    galat.textContent =
+      'Masuk berhasil, tapi isi ruang kerja gagal dimuat. ' +
+      terjemah(err.message || String(err)) + ' Coba masuk lagi sebentar lagi.';
   }
-  keadaan('panel');
-  await muatPanel(data.user);
 });
 
 el('adm-keluar').addEventListener('click', async () => {
