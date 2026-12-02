@@ -21,6 +21,7 @@ Lalu:
     python tools/verify/check_static.py dist
     python tools/verify/check_browser.py http://127.0.0.1:8777
     python tools/verify/check_interactions.py http://127.0.0.1:8777
+    python tools/verify/check_admin.py http://127.0.0.1:8777
     python tools/verify/snapshot.py http://127.0.0.1:8777 tools/verify/out/baru
     python tools/verify/compare.py tools/verify/out/lama tools/verify/out/baru
 
@@ -376,3 +377,213 @@ benar-benar penting.
 
 Lima belas kasus: delapan bentuk yang biasa ditulis orang Indonesia, dan tujuh
 yang harus ditolak. Diuji mutasi empat cara dan keempatnya merah.
+
+## check_admin.py
+
+    cd dist && python -m http.server 8899
+    python tools/verify/check_admin.py http://127.0.0.1:8899
+
+Satu argumen alamat server, sama seperti `check_browser.py`. Keluar dengan kode
+0 kalau lulus, bukan 0 kalau gagal, dan baris terakhirnya `check_admin: N
+masalah`. Jangan memakai port 8080; pemilik situs kadang memakainya.
+
+### Kenapa ia ada
+
+Sebelas pemeriksa lain di folder ini tidak satu pun menyentuh `/admin`.
+`check_browser.py` dan `check_interactions.py` memegang daftar tujuh halaman
+publik yang dipatok keras di puncak berkasnya. Akibatnya seluruh CMS, yaitu
+ruang Dashboard, Foto, Pengaturan, Profil, dan Ulasan, hanya pernah diuji
+sekali saat dibuat, dengan skrip sementara di folder scratchpad yang tidak
+ikut masuk repo dan tidak akan pernah dijalankan siapa pun lagi.
+
+Lubangnya sama bentuknya dengan tombol WhatsApp yang pernah tayang rusak
+berhari-hari: semua gerbang memeriksa bentuk, dan tidak satu pun memeriksa
+apakah yang dibangun benar-benar bekerja.
+
+### Jalan tanpa kata sandi, dan tanpa basis data sungguhan
+
+Gerbang ini TIDAK punya kredensial admin dan tidak boleh punya. Seluruh
+panggilan ke `/auth/v1/`, `/rest/v1/`, dan `/storage/v1/` dicegat Playwright
+dan dijawab data tiruan yang ditulis di dalam `check_admin.py` sendiri.
+Permintaan login dijawab sesi tiruan, jadi panel terbuka tanpa satu pun kata
+sandi diketik, diminta, atau ditulis ke berkas mana pun termasuk `.env`.
+
+Dua akibatnya, dan keduanya harus tertulis, bukan tersirat:
+
+1. **Siapa pun bisa menjalankannya.** Tidak perlu akun, tidak perlu `.env`,
+   tidak perlu project Supabase yang hidup. Yang dibutuhkan hanya hasil build
+   yang disajikan sebuah server HTTP.
+2. **Yang diuji ANTARMUKA, bukan jalur tulis sungguhan ke basis data.** Bahwa
+   sebuah ulasan benar-benar tersimpan, bahwa aturan akses baris menolak orang
+   tanpa sesi, bahwa pemicu `diperbarui` mengisi kolomnya, dan bahwa bucket
+   `foto` menerima unggahan: semuanya DI LUAR jangkauan berkas ini. Yang itu
+   diukur `check_keamanan.py` dan `check_keamanan_foto.py` terhadap project
+   sungguhan, dan keduanya butuh `.env`.
+
+### Data tiruannya memuat keadaan yang paling mungkin merusak
+
+Bukan data yang rapi. Seluruh pemeriksaan dijalankan dua kali, dengan dua
+keadaan basis data:
+
+- `kosong`: tabel foto kosong, tabel ulasan kosong, baris profil belum ada.
+  Inilah keadaan repo hari ini, dan inilah yang membuat lingkaran inisial
+  teruji: nama dan jabatan profil kosong, jadi blok kanan atas jatuh ke alamat
+  email akun dan inisialnya.
+- `berisi`: dua puluh baris foto (separuh terisi, separuh masih null), tiga
+  ulasan, satu baris profil, dan tujuh kolom pengaturan yang sebagiannya null.
+
+Teks di dalamnya memuat `<script>`, `<img src=x onerror=...>`, tanda kutip
+ganda dan tunggal, `&`, dan `<b>`. Di belakangnya ada penanda `XSSPROBE` yang
+dipakai sebagai KONTROL POSITIF: gerbang mewajibkan penanda itu benar-benar
+terlihat di halaman, sebagai teks dan di dalam kolom isian. Tanpa kontrol itu,
+mock yang gagal akan membuat seluruh pemeriksaan XSS lulus tanpa menguji
+apa pun, karena halaman yang kosong juga tidak punya `<script>` dari data.
+
+### Yang diperiksa
+
+Di dua lebar, 390 dan 1440, dan di kedua keadaan basis data:
+
+1. **Layar login**: formulir terlihat, panel tersembunyi, layar "Memeriksa
+   sesi" sudah hilang, nol galat konsol.
+2. **Kata sandi salah**: balasan auth dipalsukan menjadi penolakan Supabase
+   yang asli, `Invalid login credentials`. Pesan di layar harus berbahasa
+   Indonesia dan menyebut sebabnya. Kalau kalimat Inggris mentah itu yang
+   muncul, gerbangnya merah. Panel juga harus tetap tertutup.
+3. **Tiap ruang tergambar**, bukan cuma ada judulnya: keempat kartu Dashboard
+   selesai dihitung, dua puluh baris foto ada di empat kelompoknya, tujuh
+   kolom pengaturan ada, daftar ulasan punya kartu sebanyak barisnya atau
+   keadaan kosong yang dirancang, dan formulir profil ada. Nol kotak
+   `.outcome[data-state="error"]` di seluruh ruang.
+4. **Target sentuh 44 piksel** untuk semua kendali, memakai pengukur `TAP`
+   yang DIIMPOR dari `check_browser.py`.
+5. **Kontras WCAG AA 4,5**, memakai pengukur `CONTRAST` yang juga DIIMPOR dari
+   `check_browser.py`. Keduanya diimpor, tidak disalin: dua pengukur kontras
+   di satu repo akan berbeda hasilnya suatu hari, dan yang pertama salah
+   adalah yang tidak pernah dibuka orang.
+6. **Tidak meluber**, dua pengukuran yang berbeda. `scrollWidth` sama dengan
+   lebar layar, DAN tepi kanan elemen terlebar di dalam tiap kartu
+   dibandingkan dengan tepi kanan kartunya. Yang kedua bukan hiasan: halaman
+   ini pernah meluber sampai 1295 piksel di layar 390 tanpa mengubah
+   `scrollWidth` sama sekali, karena sebuah leluhur ber-`overflow: hidden`
+   memotongnya diam-diam. Satu pengecualian, dan hanya satu: subtree di dalam
+   wadah ber-`overflow-x: auto` atau `scroll`, tempat isi yang lebih lebar
+   memang dirancang begitu dan bisa digulung orang. `overflow: hidden` TIDAK
+   dikecualikan, karena justru itulah luberan yang dipotong.
+7. **Menu redup**: ketiga butirnya harus `<span>` ber-`aria-disabled="true"`,
+   tanpa `tabindex`, tidak menerima `focus()`, tidak pernah menjadi perhentian
+   Tab, dan mengkliknya tidak memindahkan ruang yang terbuka.
+8. **Teks bebas tidak pernah jadi markup.** Ini pemeriksaan terpenting di
+   berkas ini, karena isi ulasan adalah satu-satunya tempat di seluruh situs
+   yang menerima tulisan bebas dari luar, dan halaman yang menerimanya juga
+   memuat tombol hapus. Sesudah ulasan, keterangan foto, teks alt, nama, dan
+   jabatan yang memuat `<script>` serta `<img onerror>` disuntik, yang
+   dibuktikan: `<script>` dari data tidak pernah berjalan, `<img onerror>`
+   dari data tidak pernah berjalan, nol elemen ber-atribut `onerror`, nol
+   `<script>` di dalam `#adm-panel`, nol `<b>/<i>/<u>` di dalam `#adm-panel`,
+   dan nol `<img>` yang `src`-nya bukan dari bucket.
+9. **Nol galat konsol** di seluruh ruang dan seluruh lebar. Satu-satunya yang
+   diizinkan: balasan HTTP 400 dari permintaan login yang memang sengaja
+   ditolak. Peramban selalu mencatat balasan gagal ke konsol, dan itu perilaku
+   peramban, bukan cacat halaman.
+10. **Penanda fokus terlihat** pada tiap perhentian Tab, dinilai dari outline
+    yang terlihat ATAU box-shadow. Fokus dipindahkan dengan Tab sungguhan,
+    bukan `element.focus()`, karena `:focus-visible` di `site.css` hanya
+    berlaku untuk fokus dari papan ketik. Kolom isian di situs ini memang
+    memakai `outline: none` ditambah box-shadow, jadi menuntut outline saja
+    akan salah menuduh.
+
+### Dua pemeriksaan statis di berkas yang sama
+
+11. Nol `innerHTML` di `src/scripts/admin-foto.js`, `admin-ulasan.js`,
+    `admin-dasbor.js`, dan `admin-profil.js`. `admin.js` masih punya **dua**
+    pemakaian lama di `muatPengaturan()`; keduanya SUDAH ADA sebelum gerbang
+    ini dibuat dan tidak digagalkan, tapi angkanya dipatok dan DICETAK setiap
+    kali, supaya ia tidak bisa bertambah diam-diam.
+12. Nol em dash (U+2014) di seluruh `src/`.
+
+Penghitung `innerHTML` membuang komentar lebih dulu. Itu bukan kerapian:
+`admin-ulasan.js` MENJELASKAN di komentar kepalanya bahwa tidak ada satu pun
+`innerHTML` di berkas itu, dan penghitung yang membaca komentar menuduhnya
+memakai `innerHTML` satu kali. Itu terjadi sungguhan pada versi pertama
+gerbang ini, dan gerbang yang menuduh berkas yang benar akan dimatikan orang.
+
+Akar yang dipindai kedua pemeriksaan statis bisa dialihkan lewat
+`CHECK_ADMIN_AKAR`. Satu-satunya pemakainya `mutasi_check_admin.py`: mutasi
+harus dikerjakan pada salinan `src/`, bukan pada berkas repo, dan tanpa
+pengalihan itu kedua pemeriksaan ini tidak bisa dibuktikan bisa merah.
+
+### Yang BELUM dibuktikan gerbang ini
+
+Selain batas "antarmuka, bukan basis data" di atas:
+
+- Tidak ada satu pun aksi tulis yang dijalankan. Tombol Simpan, Unggah,
+  Hapus, dan saklar "Tampil di situs" tidak pernah ditekan, karena jawaban
+  tiruan untuk sebuah `PATCH` hanya akan membuktikan bahwa mock-nya bekerja.
+- Pengambilan font dari Google Fonts dibiarkan apa adanya, sama seperti
+  `check_browser.py`, jadi gerbang ini butuh internet untuk mengukur ukuran
+  teks dengan font yang sesungguhnya.
+- Sapuan Tab dibatasi 25 perhentian per pandangan. Ia berangkat dari judul
+  ruang yang sedang diperiksa, ditambah satu sapuan dari awal dokumen yang
+  melewati menu samping, jadi batas itu tidak pernah membuat sebuah ruang
+  tidak tersapu sama sekali.
+
+## mutasi_check_admin.py
+
+    python tools/verify/mutasi_check_admin.py <folder-kerja> [dist] [src]
+
+Membuktikan `check_admin.py` bisa MERAH. Gerbang yang tidak pernah bisa gagal
+lebih buruk daripada tidak ada gerbang.
+
+Polanya mengikuti `mutasi_check_static.py` dan `mutasi_check_foto.py`,
+termasuk bagian yang paling mudah dilupakan: tiap mutasi diperiksa benar-benar
+MENDARAT dengan membaca ulang berkasnya DARI DISK sebelum gerbang dijalankan.
+Tanpa itu, mutasi yang polanya tidak cocok akan tampak sebagai gerbang yang
+gagal menangkap, padahal yang tidak bekerja adalah skrip ujinya sendiri.
+
+Semua mutasi dikerjakan pada SALINAN di folder kerja, tidak satu pun pada
+berkas repo. Dua jenis salinan:
+
+- `situs/`: salinan `dist`, disajikan server HTTP sendiri di port yang diminta
+  dari sistem, jadi tidak pernah bertabrakan dengan 8080. Di sinilah markup,
+  CSS, dan JavaScript hasil build dirusak.
+- `kode/`: salinan `src`, dialihkan ke gerbang lewat `CHECK_ADMIN_AKAR`. Di
+  sinilah kedua pemeriksaan statis dirusak.
+
+Ada juga KONTROL POSITIF yang dijalankan lebih dulu: salinan yang tidak
+disentuh harus HIJAU. Kalau ia gagal, skrip BERHENTI saat itu juga, karena
+gerbang yang selalu merah atau server yang tidak pernah menyala akan tampak
+sebagai sepuluh mutasi yang tertangkap semuanya.
+
+Satu putaran gerbang sekitar satu menit, jadi seluruh skrip ini sekitar
+sebelas menit. Itu wajar untuk alat bukti yang dijalankan sesekali, bukan
+untuk tiap commit.
+
+### Hasil uji mutasi
+
+Sebelas kasus, dan kesebelasnya sesuai harapan: satu kontrol positif yang
+harus HIJAU dan sepuluh kerusakan yang masing-masing harus MERAH.
+
+| Kasus | Yang dirusak | Hasil gerbang |
+| --- | --- | --- |
+| salinan utuh (kontrol positif) | tidak ada | `0 masalah`, exit 0 |
+| tombol 18px | CSS: `#adm-segarkan` dipaksa tinggi 18px | MERAH |
+| teks kontras rendah | CSS: `.adm-ruang__sub` jadi `#cfcac8` | MERAH |
+| butir redup bisa difokus | HTML: `tabindex="0"` ditambahkan ke satu butir redup | MERAH |
+| galat login kembali Inggris | JS: kunci `Invalid login credentials` di tabel terjemahan dirusak | MERAH |
+| ruang Ulasan gagal tergambar | HTML: `id="adm-ulasan-isi"` diganti | MERAH |
+| innerHTML di judul hapus ulasan | JS: `textContent` jadi `innerHTML` pada judul yang menyebut nama klien | MERAH |
+| innerHTML di nama profil | JS: `textContent` jadi `innerHTML` pada nama di blok kanan atas | MERAH |
+| luberan dipotong diam-diam | CSS: isi kotak 1200px di dalam kotak `overflow: hidden` | MERAH |
+| innerHTML masuk admin-ulasan.js | salinan src: satu `innerHTML` ditambahkan | MERAH |
+| em dash masuk src/ | salinan src: satu U+2014 ditambahkan | MERAH |
+
+Enam di antaranya adalah enam kerusakan yang diminta. Empat sisanya ditambahkan
+karena keempatnya menguji penjaga yang kalau tidak begitu tidak akan pernah
+terbukti bekerja: `innerHTML` di tempat kedua yang menggambar teks bebas,
+luberan yang dipotong `overflow: hidden` (satu-satunya mutasi yang membuktikan
+pengukuran tepi kanan memang perlu, karena `scrollWidth` tidak bergerak sama
+sekali di kasus itu), dan kedua pemeriksaan statis.
+
+Berkas repo diperiksa utuh dengan `cmp` sesudahnya, dan
+`git status --porcelain src/` kosong.
+
