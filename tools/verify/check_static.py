@@ -37,7 +37,22 @@ INVARIAN = {
     "paket":      {"h1": 1, "section": 5, "ph": 0},
     "portofolio": {"h1": 1, "section": 3, "ph": 9},
     "tentang":    {"h1": 1, "section": 5, "ph": 1},
-    "ulasan":     {"h1": 1, "section": 4, "ph": 0},
+    # Angka section untuk "ulasan" diturunkan dari 4 menjadi 3 pada 2 Desember
+    # 2026, dan itu disengaja. Halaman /ulasan dulu memuat satu bagian utuh
+    # berjudul "Untuk pemilik situs" dengan subjudul "Cara mengisi halaman
+    # ini": dua blok panduan redaksional yang ditujukan ke pemilik situs, tapi
+    # terpampang ke calon kliennya. Bagian itu DIHAPUS dari halaman publik, dan
+    # isinya dipindahkan ke ruang Ulasan di halaman admin, tempat pemilik situs
+    # memang membacanya saat mengetik ulasan. Tiga bagian yang tersisa adalah
+    # kop, daftar ulasan, dan penutup.
+    #
+    # Tiga berlaku di KEDUA keadaan tabel `ulasan`, kosong maupun berisi:
+    # daftar ulasan dan keadaan kosongnya berbagi satu bagian yang sama, bukan
+    # dua bagian yang salah satunya selalu kosong. Jadi gerbang ini tidak ikut
+    # merah setiap kali pemilik situs menayangkan atau menyembunyikan sebuah
+    # ulasan, dengan alasan yang sama dengan kolom "ph" di atas: yang dijaga
+    # bentuknya, bukan isinya.
+    "ulasan":     {"h1": 1, "section": 3, "ph": 0},
 }
 
 def cari(root, nama):

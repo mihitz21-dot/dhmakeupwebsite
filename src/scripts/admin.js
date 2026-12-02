@@ -6,6 +6,7 @@ import {
 import { muatFoto } from './admin-foto.js';
 import { muatDasbor } from './admin-dasbor.js';
 import { muatProfil } from './admin-profil.js';
+import { muatUlasan } from './admin-ulasan.js';
 
 const el = (id) => document.getElementById(id);
 
@@ -20,15 +21,17 @@ function keadaan(nama) {
 // Menu samping. Tiap nama dipakai dua kali: id tombolnya `nav-<nama>` dan id
 // bagian isinya `ruang-<nama>`. Urutannya sama dengan MENU di admin.astro.
 //
-// Butir menu yang masih redup (Layanan & Paket, Booking, Ulasan, Halaman
-// Website) SENGAJA tidak ada di sini. Butir itu digambar sebagai <span>
+// Butir menu yang masih redup (Layanan & Paket, Booking, Halaman Website)
+// SENGAJA tidak ada di sini. Butir itu digambar sebagai <span>
 // ber-aria-disabled di admin.astro, bukan sebagai tombol, jadi tidak ada
 // yang bisa diklik dan tidak ada ruang yang bisa dibuka di baliknya.
+// Ulasan sudah TIDAK redup lagi: ruangnya ada, jadi namanya masuk daftar di
+// bawah dan butirnya digambar sebagai tombol.
 // Ruang Profil ikut di sini, tapi ia TIDAK punya butir di menu samping:
 // jalan masuknya satu, lewat "Ubah profil" di blok profil kanan atas. Karena
 // itu pilihRuang dan siapkanRuang di bawah memeriksa dulu apakah tombol
 // menunya ada, bukan menganggap setiap ruang pasti punya satu.
-const RUANG = ['dashboard', 'foto', 'pengaturan', 'profil'];
+const RUANG = ['dashboard', 'foto', 'pengaturan', 'ulasan', 'profil'];
 
 // Hanya satu ruang yang terlihat sekaligus. aria-current menandai yang
 // sedang dibuka untuk pembaca layar; kelas menandainya untuk mata.
@@ -250,6 +253,7 @@ async function muatPanel(user) {
   muatDasbor();
   await muatPengaturan();
   await muatFoto();
+  await muatUlasan();
   await profil;
 }
 

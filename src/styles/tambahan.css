@@ -39,3 +39,63 @@
    bawahnya diberi jarak sedikit lebih longgar supaya tidak menempel ke
    paragraf yang menyusul. */
 .closer .ornamen { margin-top: 1.25em; }
+
+/* ------------------------------------------------------- daftar ulasan
+   Kartu ulasan di /ulasan. Dipakai hanya kalau ada baris ber-`tampil = true`
+   di tabel `ulasan`; selama belum ada, halaman itu menggambar keadaan
+   kosongnya yang lama dan tidak satu pun aturan di bawah terpakai.
+
+   SENGAJA tidak memakai .pull dari site.css. Kelas itu tipe display 1,7
+   sampai 3rem dengan max-width 22ch, dibuat untuk satu kutipan pendek
+   sepanjang satu tarikan napas. Ulasan klien panjangnya beberapa kalimat,
+   dan beberapa kalimat dalam ukuran itu memakan satu layar penuh per orang.
+
+   Warnanya diambil dari variabel yang sudah ada di site.css. Isi ulasan
+   memakai --ink, namanya --ink-soft (7,73:1 di atas --paper), bukan
+   --ink-faint yang hanya 3,89:1 dan gagal WCAG AA untuk teks. */
+.ulasan-set {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+}
+@media (min-width: 52rem) {
+  .ulasan-set { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.ulasan-kartu {
+  min-width: 0;
+  padding: var(--s-3);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--gold);
+  border-radius: var(--r-lg);
+}
+
+/* Kutipan panjang, jadi ukurannya ukuran teks yang nyaman dibaca, bukan
+   ukuran judul. Tanda kutip tidak digambar: isi ulasan adalah teks bebas yang
+   diketik orang, dan sebagian sudah memuat tanda kutipnya sendiri. */
+.ulasan-kartu__isi {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  line-height: 1.55;
+  font-style: italic;
+  color: var(--ink);
+  /* Ulasan bisa memuat satu kata sangat panjang, misalnya tautan yang
+     ditempel klien. Tanpa ini kata itu melebar melewati kartunya dan
+     halaman ikut menggulung ke samping di lebar ponsel. */
+  overflow-wrap: anywhere;
+}
+
+.ulasan-kartu__nama {
+  margin: var(--s-2) 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}

@@ -1,63 +1,83 @@
 ---
 import Base from '../layouts/Base.astro';
 import Ornamen from "../components/Ornamen.astro";
-import Plate from '../components/Plate.astro';
+import { getUlasan } from '../data/ulasan';
+
+const ulasan = await getUlasan();
+const ada = ulasan.length > 0;
+
+// Judul, deskripsi, dan paragraf pembuka MENYESUAIKAN keadaan tabel.
+//
+// Judul yang lama, "Halaman ini sengaja masih kosong", benar selama belum ada
+// satu pun ulasan tampil, dan ia tetap dipakai selama itu. Tapi ia berubah
+// jadi bohong pada detik ulasan pertama ditayangkan lewat halaman admin: isi
+// halaman akan memuat ulasan sementara judulnya berkata halaman ini kosong.
+// Pemilik situs tidak akan pernah menyunting berkas ini, jadi judulnya harus
+// menyesuaikan sendiri, bukan menunggu disunting tangan.
+//
+// Bagian "Untuk pemilik situs" beserta "Cara mengisi halaman ini" sudah
+// DIHAPUS dari halaman ini. Isinya tidak dibuang: panduan redaksionalnya
+// sekarang tinggal di ruang Ulasan di halaman admin, tempat pemilik situs
+// benar-benar membacanya saat mengetik. Di sini ia cuma pesan internal yang
+// terpampang ke calon klien.
+const deskripsi = ada
+  ? 'Ulasan klien DH Makeup Studio, ditulis klien sendiri dan dipasang setelah mereka mengizinkan namanya dipakai.'
+  : 'Halaman ulasan DH Makeup Studio. Masih kosong sampai ada ulasan klien asli yang bisa ditampilkan dengan izin.';
 ---
 <Base
   judul="Ulasan klien | DH Makeup Studio"
-  deskripsi="Halaman ulasan DH Makeup Studio. Masih kosong sampai ada ulasan klien asli yang bisa ditampilkan dengan izin."
+  deskripsi={deskripsi}
   halaman="/ulasan"
 >
 
   <section class="band band--ink band--tall">
     <div class="wrap wrap--col">
       <p class="hero__eyebrow reveal" style="color:var(--gold-lit);">Ulasan</p>
-      <h1 class="display reveal">Halaman ini <em>sengaja</em> masih kosong.</h1>
-      <p class="lede reveal" style="margin-top:2rem;">Versi sebelumnya memuat lima ulasan lengkap dengan nama dan foto orang. Tidak satu pun berasal dari klien nyata. Semuanya sudah dihapus. Ulasan baru masuk ke sini setelah ada klien sungguhan yang menulisnya dan mengizinkan namanya dipakai.</p>
+      {ada ? (
+        <h1 class="display reveal">Kata mereka yang <em>sudah</em> dirias.</h1>
+      ) : (
+        <h1 class="display reveal">Halaman ini <em>sengaja</em> masih kosong.</h1>
+      )}
+      {ada ? (
+        <p class="lede reveal" style="margin-top:2rem;">Semua yang tertulis di bawah datang dari klien sendiri, apa adanya, dan dipasang setelah mereka mengizinkan namanya dipakai. Tidak ada kalimat yang dikarang, dan tidak ada beberapa orang yang dirangkum jadi satu nama.</p>
+      ) : (
+        <p class="lede reveal" style="margin-top:2rem;">Versi sebelumnya memuat lima ulasan lengkap dengan nama dan foto orang. Tidak satu pun berasal dari klien nyata. Semuanya sudah dihapus. Ulasan baru masuk ke sini setelah ada klien sungguhan yang menulisnya dan mengizinkan namanya dipakai.</p>
+      )}
     </div>
   </section>
 
-  <section class="band band--paper band--edge" aria-labelledby="kosong-h">
+  <!-- Satu bagian untuk kedua keadaan, bukan dua bagian yang salah satunya
+       selalu kosong. Jumlah <section> di halaman ini karena itu tetap sama
+       baik saat tabelnya kosong maupun saat sudah berisi, dan invarian
+       struktur di tools/verify/check_static.py tidak bergeser setiap kali
+       pemilik situs menayangkan atau menyembunyikan sebuah ulasan. -->
+  <section class="band band--paper band--edge" aria-labelledby="daftar-h">
     <div class="wrap wrap--col">
-      <h2 class="sr-only" id="kosong-h">Keadaan halaman ulasan</h2>
-      <div class="outcome reveal" data-state="empty">
-        <p class="outcome__title">Belum ada ulasan yang dipublikasikan</p>
-        <p class="outcome__text">Sampai ulasan asli pertama masuk, cara paling jujur menilai hasil kerja kami adalah melihat fotonya langsung, lalu bertanya hal yang spesifik: berapa lama pengerjaannya, bagaimana riasan itu bertahan sampai malam, apakah peliknya hari itu tertangani.</p>
-        <div class="btn-row" style="margin-top:0.75rem;">
-          <a class="btn btn--primary" href="/portofolio">Lihat arsip foto</a>
-          <a class="btn btn--quiet" href="/kontak#booking">Tanya langsung</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band band--pale" aria-labelledby="pemilik-h">
-    <div class="wrap wrap--col">
-      <Plate no="01" label="Untuk pemilik situs" class="reveal" />
-      <h2 class="h2 reveal" id="pemilik-h">Cara mengisi halaman ini</h2>
-      <Ornamen class="reveal" />
-      <p class="prose reveal" style="margin-top:1.5rem;">Bagian berikut ditujukan untuk pemilik situs, bukan untuk calon klien. Hapus seluruh bagian ini begitu ulasan pertama dipasang.</p>
-
-      <div class="notice reveal" style="margin-top:2rem;">
-        <strong>Yang dibutuhkan sebelum sebuah ulasan boleh tayang</strong>
-        <span>Kalimat asli dari klien, apa adanya, tanpa dirapikan sampai berubah artinya. Nama yang mereka izinkan dipakai, boleh nama depan saja. Jenis acara dan bulannya. Izin tertulis, cukup tangkapan layar percakapan WhatsApp.</span>
-      </div>
-
-      <div class="notice reveal" style="margin-top:1.25rem;">
-        <strong>Yang tidak boleh dipasang di sini</strong>
-        <span>Nama dan foto orang yang dikarang. Rating rata-rata tanpa jumlah pengulasnya. Kutipan hasil rangkuman beberapa klien yang dijadikan satu orang. Semua itu akan ketahuan, dan satu ulasan palsu membatalkan kepercayaan pada sembilan yang asli.</span>
-      </div>
-
-      <!-- Salin blok di bawah untuk setiap ulasan asli, lalu hapus tanda komentarnya.
-      <figure class="tier" style="max-width:36rem;margin-top:2rem;">
-        <blockquote class="pull" style="font-size:1.3rem;">
-          Tulis kalimat klien persis seperti yang mereka kirim.
-        </blockquote>
-        <figcaption class="fine" style="border-top:1px solid var(--rule);padding-top:0.9rem;">
-          Nama klien &middot; Jenis acara &middot; Bulan dan tahun
-        </figcaption>
-      </figure>
-      -->
+      {ada ? (
+        <>
+          <h2 class="sr-only" id="daftar-h">Ulasan klien</h2>
+          <ul class="ulasan-set reveal">
+            {ulasan.map((u) => (
+              <li class="ulasan-kartu">
+                <blockquote class="ulasan-kartu__isi">{u.isi}</blockquote>
+                <p class="ulasan-kartu__nama">{u.nama}</p>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <>
+          <h2 class="sr-only" id="daftar-h">Keadaan halaman ulasan</h2>
+          <div class="outcome reveal" data-state="empty">
+            <p class="outcome__title">Belum ada ulasan yang dipublikasikan</p>
+            <p class="outcome__text">Sampai ulasan asli pertama masuk, cara paling jujur menilai hasil kerja kami adalah melihat fotonya langsung, lalu bertanya hal yang spesifik: berapa lama pengerjaannya, bagaimana riasan itu bertahan sampai malam, apakah peliknya hari itu tertangani.</p>
+            <div class="btn-row" style="margin-top:0.75rem;">
+              <a class="btn btn--primary" href="/portofolio">Lihat arsip foto</a>
+              <a class="btn btn--quiet" href="/kontak#booking">Tanya langsung</a>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   </section>
 

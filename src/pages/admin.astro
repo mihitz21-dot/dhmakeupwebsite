@@ -14,9 +14,9 @@ const MENU = [
   { ruang: 'dashboard',  label: 'Dashboard',       ikon: 'dashboard' },
   { ruang: 'foto',       label: 'Foto',            ikon: 'foto' },
   { ruang: 'pengaturan', label: 'Pengaturan',      ikon: 'pengaturan' },
+  { ruang: 'ulasan',     label: 'Ulasan',          ikon: 'ulasan' },
   { redup: true,         label: 'Layanan & Paket', ikon: 'layanan' },
   { redup: true,         label: 'Booking',         ikon: 'booking' },
-  { redup: true,         label: 'Ulasan',          ikon: 'ulasan' },
   { redup: true,         label: 'Halaman Website', ikon: 'halaman' },
 ];
 
@@ -287,6 +287,87 @@ const KARTU = [
         <h2 class="adm-ruang__judul" id="judul-pengaturan">Pengaturan</h2>
         <p class="adm-ruang__sub">Tujuh kolom yang mengisi halaman kontak dan kaki situs.</p>
         <div id="adm-isi"></div>
+      </section>
+
+      <!-- Ruang Ulasan.
+           Yang ditulis di markup ini hanyalah KERANGKANYA: panduan, formulir
+           tambah, dan satu wadah kosong. Daftar ulasannya digambar
+           src/scripts/admin-ulasan.js lewat createElement dan textContent,
+           tidak satu baris pun lewat innerHTML. Isi ulasan adalah teks bebas
+           yang diketik manusia; teks bebas yang dirangkai ke string HTML akan
+           berubah menjadi markup pada ulasan pertama yang memuat tanda kurung
+           sudut, dan di halaman inilah pemilik situs mengetiknya.
+
+           Panduan redaksional di dalam <details> di bawah DIPINDAHKAN dari
+           halaman publik /ulasan. Di sana ia berupa satu bagian utuh yang
+           ditujukan ke pemilik situs tapi terpampang ke calon kliennya.
+           Isinya tetap berguna, tapi penerimanya di sini, di tempat ia
+           mengetik ulasannya. Ia terlipat supaya tidak memakan layar setiap
+           kali ruang ini dibuka. -->
+      <section class="adm-ruang" id="ruang-ulasan" aria-labelledby="judul-ulasan" hidden>
+        <h2 class="adm-ruang__judul" id="judul-ulasan">Ulasan</h2>
+        <p class="adm-ruang__sub">Ulasan klien yang tampil di halaman /ulasan. Ulasan yang
+          baru disimpan TIDAK langsung tayang: ia masuk sebagai tersembunyi, dan baru
+          terlihat pengunjung sesudah saklar "Tampil di situs" dinyalakan.</p>
+
+        <details class="adm-panduan">
+          <summary class="adm-panduan__kop">Panduan sebelum memasang ulasan</summary>
+          <div class="adm-panduan__isi">
+            <div class="notice">
+              <strong>Yang dibutuhkan sebelum sebuah ulasan boleh tayang</strong>
+              <span>Kalimat asli dari klien, apa adanya, tanpa dirapikan sampai berubah
+                artinya. Nama yang mereka izinkan dipakai, boleh nama depan saja. Izin
+                tertulis, cukup tangkapan layar percakapan WhatsApp.</span>
+            </div>
+            <div class="notice">
+              <strong>Yang tidak boleh dipasang di sini</strong>
+              <span>Nama orang yang dikarang. Rating rata-rata tanpa jumlah pengulasnya.
+                Kutipan hasil rangkuman beberapa klien yang dijadikan satu orang. Semua itu
+                akan ketahuan, dan satu ulasan palsu membatalkan kepercayaan pada sembilan
+                yang asli.</span>
+            </div>
+          </div>
+        </details>
+
+        <div class="adm-kotak adm-kotak--utama adm-ulasan-baru">
+          <h3 class="adm-kotak__judul" id="judul-ulasan-baru">Tambah ulasan baru</h3>
+          <form id="adm-ulasan-form" class="form" novalidate>
+            <div class="field">
+              <label for="adm-ulasan-nama">Nama klien</label>
+              <input type="text" id="adm-ulasan-nama" name="nama" maxlength="80"
+                autocomplete="off" aria-describedby="adm-ulasan-nama-hint">
+              <p class="field__hint" id="adm-ulasan-nama-hint">Nama yang klien izinkan
+                dipakai. Boleh nama depan saja.</p>
+            </div>
+            <div class="field">
+              <label for="adm-ulasan-tulis">Isi ulasan</label>
+              <textarea id="adm-ulasan-tulis" name="isi" rows="6" maxlength="1200"
+                aria-describedby="adm-ulasan-tulis-hint"></textarea>
+              <p class="field__hint" id="adm-ulasan-tulis-hint">Kalimat klien apa adanya.
+                Tanda kutip dan tanda kurung sudut aman diketik: halaman ini dan halaman
+                publiknya memasang teks sebagai teks, bukan sebagai markup.</p>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn--primary" type="submit" id="adm-ulasan-simpan">Simpan
+                sebagai tersembunyi</button>
+            </div>
+          </form>
+          <div id="adm-ulasan-kabar" class="outcome" data-state="empty" role="status"
+            aria-live="polite">
+            <p class="outcome__title">Belum ada ulasan baru disimpan</p>
+          </div>
+        </div>
+
+        <h3 class="adm-ulasan__kop" id="judul-ulasan-daftar">Ulasan yang sudah ada</h3>
+        <!-- Kotak kabar milik DAFTAR, bukan milik satu kartu. Ia dipakai
+             sesudah sebuah ulasan dihapus: kartunya sudah tidak ada lagi di
+             halaman, jadi kotak kabar di dalam kartu itu ikut hilang bersamanya
+             dan pesan "terhapus" beserta pemantauan build-nya tidak akan
+             pernah terlihat siapa pun. Ia berada di LUAR #adm-ulasan-isi
+             supaya tidak ikut terbuang saat daftarnya digambar ulang. -->
+        <div id="adm-ulasan-kabar-daftar" class="outcome" data-state="empty"
+          role="status" aria-live="polite" hidden></div>
+        <div id="adm-ulasan-isi" aria-live="polite"></div>
       </section>
 
       <!-- Ruang Profil. Ia ruang kerja biasa seperti Dashboard, Foto, dan
