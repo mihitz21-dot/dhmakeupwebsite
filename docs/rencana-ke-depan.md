@@ -19,27 +19,27 @@ Tiap butir ditandai siapa yang mengerjakan:
 |---|---|---|
 | 1 | Situs lama dipindah ke Astro, GitHub, dan Vercel | Selesai, terbukti identik dengan versi lama |
 | 2a | Tujuh nilai pengaturan bisa diubah lewat `/admin` | Selesai, terbukti ujung ke ujung |
-| 2b-1 | Dua puluh posisi foto bisa diisi lewat `/admin` | Kode selesai, menunggu satu foto sungguhan |
+| 2b-1 | Dua puluh posisi foto bisa diisi lewat `/admin` | Selesai, terbukti ujung ke ujung 2026-12-02 |
 | Menu | Halaman admin dibagi lima tab | Selesai, sudah tayang |
 
 ---
 
 ## Menunggu sekarang
 
-### A. Unggah satu foto, untuk menutup Tahap 2b-1 **(kamu)**
+### A. Isi sembilan belas posisi foto sisanya **(kamu)**
 
-Buka `/admin`, tab Beranda, isi Foto utama. Satu saja.
+Satu posisi sudah terisi: Portofolio 01. Sisanya menunggu.
 
-Ini bukan sekadar mengisi konten. Sampai itu terjadi, empat hal belum pernah
-dibuktikan sekali pun: webhook kedua benar-benar memicu build, pengecilan
-gambar bekerja pada berkas kamera sungguhan, foto benar-benar terbungkus ke
-situs saat build, dan menghapus berkas tanpa login memang ditolak.
+Tiap unggahan memicu satu build, jadi jangan menunggu dua menit di tiap foto.
+Unggah beruntun saja, build-nya mengantre dan yang terakhir membawa semuanya.
 
-### B. SEO dasar **(kode)**
+**Tombolnya ada dua, dan bedanya penting.** "Unggah" mengirim foto sekaligus
+menyimpan tulisan. "Simpan tulisan saja" tidak menyentuh foto sama sekali.
+Salah pilih tidak memberi pesan galat, karena keduanya memang berhasil.
 
-Open Graph supaya tautan yang kamu kirim di WhatsApp punya pratinjau,
-`robots.txt`, `sitemap.xml`, canonical, dan schema LocalBusiness. Sedang
-dikerjakan saat dokumen ini ditulis.
+Foto iPhone berformat HEIC akan ditolak dengan pesan "Gambar tidak bisa
+dibaca" kecuali diunggah lewat Safari. Simpan ulang sebagai JPG lebih dulu,
+atau minta konversi HEIC otomatis ditambahkan.
 
 ---
 
@@ -80,6 +80,13 @@ dua situs berisi hal yang sama dan membagi nilainya.
 
 Formulir booking tersimpan ke basis data, acaranya masuk Google Calendar
 otomatis, dan ada notifikasi saat ada booking baru.
+
+**Arsitektur yang sudah diputuskan (2026-12-02):**
+- Formulir booking di situs → simpan ke Supabase
+- Supabase webhook → Edge Function → Google Calendar API
+- Event masuk kalender pemilik → alert HP lewat aplikasi Google Calendar
+- Tidak pakai Fonnte, tidak kirim apa-apa ke klien dulu (bisa ditambah nanti)
+- Notifikasi ke pemilik lewat Google Calendar bawaan, tidak butuh layanan tambahan
 
 Kunaikkan ke atas 2b-2 dan 2c setelah tahu kliennya sudah banyak. Yang
 melelahkan orang dengan klien banyak biasanya mengatur jadwal, menagih DP, dan

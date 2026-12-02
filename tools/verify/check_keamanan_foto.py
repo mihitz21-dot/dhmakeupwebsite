@@ -21,6 +21,13 @@ Dua jebakan yang sudah terukur dan sengaja dihindari di sini:
    kemungkinan belum sempat diperiksa. Pembuktian hapus hanya dijalankan kalau
    bucket benar-benar berisi berkas; kalau kosong, pembuktian itu DILEWATI
    dengan sebabnya dicetak, bukan dihitung sebagai lulus.
+
+3. Nama berkas TIDAK boleh dicari lewat daftar isi bucket. Dengan kunci anon
+   daftar itu selalu menjawab [], karena bucket ini Public untuk MEMBACA
+   berkas yang namanya sudah diketahui sementara storage.objects sengaja tidak
+   diberi izin select. Sudah diukur: daftar menjawab [] pada saat yang sama
+   ketika berkasnya terbaca HTTP 200. Nama berkas diambil dari tabel foto,
+   lalu dipastikan terbaca, baru dipakai sebagai sasaran pembuktian hapus.
 """
 import os, sys, json, urllib.request, urllib.error
 
@@ -158,8 +165,48 @@ def main():
                   "'Object not found',")
             print("    berbeda dari bucket karangan yang menjawab "
                   "'Bucket not found')")
-            print("--  bucket masih kosong, jadi baca publik atas berkas "
-                  "sungguhan belum terukur")
+            print("--  daftar isi bucket menjawab [], dan itu TIDAK "
+                  "berarti bucket kosong:")
+            print("    kunci anon tidak boleh mendaftar isi. Nama berkas "
+                  "dicari lewat tabel foto.")
+
+    # Daftar isi bucket dengan kunci anon SELALU menjawab [] walau bucketnya
+    # berisi. Bucket ini Public untuk MEMBACA berkas yang namanya sudah
+    # diketahui, tapi storage.objects sengaja tidak diberi izin select, jadi
+    # MENDAFTAR isinya ditolak. Sudah diukur: daftar menjawab [] pada saat
+    # yang sama ketika berkas yang namanya diambil dari tabel foto terbaca
+    # HTTP 200 sebesar 145641 byte.
+    #
+    # Tanpa cadangan di bawah ini, pembuktian 3 DILEWATI selamanya, berapa pun
+    # foto yang sudah diunggah, sementara laporannya tetap mencetak
+    # "0 masalah" dan terbaca seperti lulus.
+    if not berkas:
+        kode_t, isi_t = panggil(
+            "GET", "/rest/v1/foto?select=berkas&berkas=not.is.null&limit=5")
+        if kode_t == 200:
+            try:
+                baris = json.loads(isi_t)
+            except Exception:
+                baris = []
+            for b in baris:
+                nama = b.get("berkas") if isinstance(b, dict) else None
+                if not nama:
+                    continue
+                # Namanya baru berguna kalau berkasnya memang ada. Baris tabel
+                # yang menunjuk berkas sudah terhapus akan dijawab 404 saat
+                # dihapus, dan 404 itu tidak membuktikan izin apa pun.
+                kode_u, _ = panggil(
+                    "GET", "/storage/v1/object/public/foto/" + nama)
+                if kode_u == 200:
+                    berkas = [nama]
+                    penuh = True
+                    print("OK  kontrol positif 2b: nama berkas diambil dari "
+                          "tabel foto")
+                    print(f"    ({nama}, terbaca HTTP 200). Daftar isi bucket "
+                          f"menjawab [] karena")
+                    print("    anon tidak boleh mendaftar isi, bukan karena "
+                          "bucket kosong.")
+                    break
 
     gagal = []
 
